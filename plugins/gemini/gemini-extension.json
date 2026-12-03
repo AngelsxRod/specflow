@@ -1,0 +1,16 @@
+{
+  "name": "specflow",
+  "version": "0.1.0",
+  "description": "Spec-Driven Development para agentes de IA: CLI, servidor MCP y plugins para Claude Code, Codex, Gemini CLI y Cursor.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "specflow": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "specflow",
+        "mcp"
+      ]
+    }
+  }
+}
