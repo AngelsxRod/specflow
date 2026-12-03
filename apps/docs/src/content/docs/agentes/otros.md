@@ -5,14 +5,14 @@ description: Conecta cualquier cliente MCP o agente que lea AGENTS.md.
 
 ## Cualquier cliente MCP
 
-El servidor habla MCP por stdio:
+Con el comando `specflow` instalado ([instalación](/specflow/guias/instalacion/)), el servidor habla MCP por stdio:
 
 ```json
 {
   "mcpServers": {
     "specflow": {
-      "command": "npx",
-      "args": ["-y", "specflow", "mcp", "--root", "/ruta/al/proyecto"]
+      "command": "specflow",
+      "args": ["mcp", "--root", "/ruta/al/proyecto"]
     }
   }
 }
@@ -30,4 +30,4 @@ El servidor expone:
 
 ## Agentes que leen AGENTS.md
 
-Muchos agentes (GitHub Copilot, Jules, Amp, Aider con configuración, etc.) leen `AGENTS.md`. Con `npx specflow init --agents codex` se añade allí el bloque con las reglas del flujo; el agente puede usar la CLI con `--json` aunque no tenga MCP.
+Muchos agentes (GitHub Copilot, Jules, Amp, Aider con configuración, etc.) leen `AGENTS.md`. Con `specflow init --agents codex` se añade allí el bloque con las reglas del flujo; el agente puede usar la CLI con `--json` aunque no tenga MCP.

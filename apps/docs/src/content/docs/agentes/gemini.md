@@ -3,6 +3,10 @@ title: Gemini CLI
 description: Usa specflow en Gemini CLI como extensión o con archivos del proyecto.
 ---
 
+:::note
+Primero instala el comando `specflow` ([instalación](/specflow/guias/instalacion/)): los comandos y el servidor MCP lo usan.
+:::
+
 ## Opción A: extensión
 
 La extensión vive en `plugins/gemini` del repositorio:
@@ -17,7 +21,7 @@ Aporta los comandos `/specflow:<paso>`, el contexto `GEMINI.md` con las reglas d
 ## Opción B: archivos del proyecto
 
 ```bash
-npx specflow init --agents gemini
+specflow init --agents gemini
 ```
 
 | Archivo | Contenido |

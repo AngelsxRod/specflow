@@ -51,7 +51,7 @@ La CI falla si `pnpm gen:plugins` produce cambios: después de tocar un workflow
 
 1. Edita `packages/core/assets/workflows/<paso>.md` (frontmatter `name`, `description`, `argument-hint`; `$ARGUMENTS` marca el texto del usuario).
 2. `pnpm gen:plugins` y `pnpm test -u` si cambia la lista de archivos.
-3. En los proyectos: `npx specflow sync`.
+3. En los proyectos: `specflow sync`.
 
 ## Añadir un agente
 

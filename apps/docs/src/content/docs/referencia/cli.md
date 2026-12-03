@@ -4,7 +4,7 @@ description: Todos los comandos de specflow.
 ---
 
 ```bash
-npx specflow [opciones globales] <comando>
+specflow [opciones globales] <comando>
 ```
 
 ## Opciones globales
@@ -61,7 +61,7 @@ Todos aceptan `-f, --force` para saltarse las comprobaciones.
 ## Ejemplo para agentes
 
 ```bash
-npx specflow next --json
+specflow next --json
 ```
 
 ```json

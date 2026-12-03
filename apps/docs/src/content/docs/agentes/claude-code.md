@@ -3,6 +3,10 @@ title: Claude Code
 description: Usa specflow en Claude Code como plugin o con archivos del proyecto.
 ---
 
+:::note
+Primero instala el comando `specflow` ([instalación](/specflow/guias/instalacion/)): los comandos y el servidor MCP lo usan.
+:::
+
 Hay dos formas. Elige **una**: si usas ambas verás los comandos dos veces.
 
 ## Opción A: plugin (recomendada)
@@ -20,16 +24,16 @@ El plugin trae:
 
 - Comandos `/specflow:specify`, `/specflow:plan`, `/specflow:tasks`, `/specflow:implement`, `/specflow:verify` y `/specflow:status`.
 - La skill **specflow**, que Claude activa sola cuando hablas de specs.
-- El servidor MCP `specflow` (`npx -y specflow mcp`), que usa la carpeta del proyecto abierto.
+- El servidor MCP `specflow` (`specflow mcp`), que usa la carpeta del proyecto abierto.
 
-Después, en cada proyecto: `npx specflow init --yes` para crear la configuración y la carpeta de specs.
+Después, en cada proyecto: `specflow init --yes` para crear la configuración y la carpeta de specs.
 
 ## Opción B: archivos del proyecto
 
 Útil si quieres que todo el equipo lo tenga sin instalar nada:
 
 ```bash
-npx specflow init --agents claude
+specflow init --agents claude
 ```
 
 | Archivo | Contenido |

@@ -3,8 +3,12 @@ title: Cursor
 description: Reglas, comandos y MCP de specflow para Cursor.
 ---
 
+:::note
+Primero instala el comando `specflow` ([instalación](/specflow/guias/instalacion/)): los comandos y el servidor MCP lo usan.
+:::
+
 ```bash
-npx specflow init --agents cursor
+specflow init --agents cursor
 ```
 
 | Archivo | Contenido |

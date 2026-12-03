@@ -13,7 +13,7 @@ La idea es la misma (spec antes que código). specflow pone el foco en:
 
 ### ¿Necesito el servidor MCP?
 
-No. Los comandos de cada agente indican usar las herramientas MCP si existen y, si no, `npx specflow … --json`. MCP da herramientas tipadas y menos errores de formato.
+No. Los comandos de cada agente indican usar las herramientas MCP si existen y, si no, `specflow … --json`. MCP da herramientas tipadas y menos errores de formato.
 
 ### ¿Puedo usar mis propias secciones?
 

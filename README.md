@@ -13,12 +13,29 @@ specify → (aprobar) → plan → tasks → implement → verify
 
 📖 Documentación: https://angelsxrod.github.io/specflow/
 
+## Instalación
+
+Sin npm. Con curl (Linux y macOS), verificando el SHA-256 de la release:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AngelsxRod/specflow/master/install.sh | sh
+```
+
+O clonando el repositorio:
+
+```bash
+git clone https://github.com/AngelsxRod/specflow && cd specflow
+pnpm install && pnpm build && ./install.sh --local .
+```
+
+Requisito: Node.js 24 o superior. Más opciones en la [guía de instalación](https://angelsxrod.github.io/specflow/guias/instalacion/).
+
 ## Inicio rápido
 
 ```bash
-npx specflow init                  # elige tus agentes
-npx specflow new sin-autocompletado --title "Sin autocompletado"
-npx specflow status
+specflow init                  # elige tus agentes
+specflow new sin-autocompletado --title "Sin autocompletado"
+specflow status
 ```
 
 O desde tu agente: `/specflow:specify quitar el autocompletado de los formularios`.
@@ -27,11 +44,11 @@ O desde tu agente: `/specflow:specify quitar el autocompletado de los formulario
 
 | Agente | Plugin | Por proyecto |
 | --- | --- | --- |
-| Claude Code | `/plugin marketplace add AngelsxRod/specflow` y `/plugin install specflow@specflow` | `npx specflow init --agents claude` |
-| Codex CLI | `codex plugin marketplace add AngelsxRod/specflow` y `codex plugin add specflow@specflow` | `npx specflow init --agents codex` |
-| Gemini CLI | `gemini extensions link <repo>/plugins/gemini` | `npx specflow init --agents gemini` |
-| Cursor | — | `npx specflow init --agents cursor` |
-| Otros (MCP) | `npx -y specflow mcp --root <proyecto>` | `AGENTS.md` vía `--agents codex` |
+| Claude Code | `/plugin marketplace add AngelsxRod/specflow` y `/plugin install specflow@specflow` | `specflow init --agents claude` |
+| Codex CLI | `codex plugin marketplace add AngelsxRod/specflow` y `codex plugin add specflow@specflow` | `specflow init --agents codex` |
+| Gemini CLI | `gemini extensions link <repo>/plugins/gemini` | `specflow init --agents gemini` |
+| Cursor | — | `specflow init --agents cursor` |
+| Otros (MCP) | `specflow mcp --root <proyecto>` | `AGENTS.md` vía `--agents codex` |
 
 Detalles en la [documentación de cada agente](https://angelsxrod.github.io/specflow/agentes/claude-code/).
 

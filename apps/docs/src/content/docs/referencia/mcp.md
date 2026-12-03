@@ -4,7 +4,7 @@ description: Herramientas, prompts y recursos del servidor MCP de specflow.
 ---
 
 ```bash
-npx -y specflow mcp [--root <dir>]
+specflow mcp [--root <dir>]
 ```
 
 Transporte stdio. La raíz del proyecto se elige en este orden: `--root`, la primera *root* `file://` que anuncie el cliente, `$CLAUDE_PROJECT_DIR` y el directorio de trabajo.
