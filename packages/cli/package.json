@@ -22,7 +22,7 @@
     "ai-agents"
   ],
   "bin": {
-    "specflow": "./dist/index.js"
+    "specflow": "./dist/index.mjs"
   },
   "files": [
     "dist",
