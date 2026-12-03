@@ -73,6 +73,7 @@ export function pluginFiles(workflows: Workflow[], meta: PluginMeta): FileAction
       path: ".claude-plugin/marketplace.json",
       content: json({
         name: "specflow",
+        description: meta.description,
         owner: { name: author.name, url: author.url },
         plugins: [{ name: "specflow", source: `./${base}`, description: meta.description }],
       }),

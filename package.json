@@ -12,7 +12,7 @@
     "test": "vitest run",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "gen:plugins": "node --experimental-strip-types scripts/gen-plugins.ts",
+    "gen:plugins": "node scripts/gen-plugins.ts",
     "docs:dev": "pnpm --filter docs dev",
     "docs:build": "pnpm --filter docs build"
   },
