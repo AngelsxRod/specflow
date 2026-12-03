@@ -60,7 +60,7 @@ describe("specs", () => {
 
   it("walks a spec through the whole lifecycle", () => {
     createSpec(project, { slug: "flujo" });
-    expect(() => setStatus(project, "001", "approved")).toThrow(/preguntas abiertas/);
+    expect(() => setStatus(project, "001", "approved")).toThrow(/Preguntas abiertas/);
 
     fillSpec("001");
     expect(setStatus(project, "001", "approved").meta.status).toBe("approved");

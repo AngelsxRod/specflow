@@ -159,7 +159,7 @@ export function transitionBlockers(spec: Spec, status: SpecStatus): string[] {
   if (status === "approved") {
     if (spec.criteria.length === 0) blockers.push("La spec no tiene criterios de aceptación.");
     if (spec.openQuestions.length) {
-      blockers.push(`Quedan ${spec.openQuestions.length} preguntas abiertas sin resolver.`);
+      blockers.push(`Preguntas abiertas sin resolver: ${spec.openQuestions.length}.`);
     }
   }
   if (status === "in-progress") {
