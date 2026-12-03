@@ -1,2 +1,77 @@
 # specflow
-Kit de Spec-Driven Development para agentes de IA (Claude Code, Codex, Gemini CLI, Cursor) vía CLI, MCP y plugins
+
+**Spec-Driven Development para agentes de IA.** Especifica primero, implementa después, con el mismo flujo en Claude Code, Codex CLI, Gemini CLI, Cursor o cualquier cliente MCP.
+
+```
+specify → (aprobar) → plan → tasks → implement → verify
+```
+
+- **Specs en Markdown** dentro de tu repo: `specs/<id>-<slug>/{spec,plan,tasks}.md` y un `PROGRESS.md` de índice.
+- **Transiciones comprobadas**: no se aprueba una spec con preguntas abiertas ni se cierra con criterios sin verificar.
+- **Una fuente, muchos agentes**: los pasos se escriben una vez y se traducen a comandos, skills, reglas y prompts MCP.
+- **CLI con `--json`** para agentes y **servidor MCP** con herramientas tipadas.
+
+📖 Documentación: https://angelsxrod.github.io/specflow/
+
+## Inicio rápido
+
+```bash
+npx specflow init                  # elige tus agentes
+npx specflow new sin-autocompletado --title "Sin autocompletado"
+npx specflow status
+```
+
+O desde tu agente: `/specflow:specify quitar el autocompletado de los formularios`.
+
+## Instalar en tu agente
+
+| Agente | Plugin | Por proyecto |
+| --- | --- | --- |
+| Claude Code | `/plugin marketplace add AngelsxRod/specflow` y `/plugin install specflow@specflow` | `npx specflow init --agents claude` |
+| Codex CLI | `codex plugin marketplace add AngelsxRod/specflow` y `codex plugin add specflow@specflow` | `npx specflow init --agents codex` |
+| Gemini CLI | `gemini extensions link <repo>/plugins/gemini` | `npx specflow init --agents gemini` |
+| Cursor | — | `npx specflow init --agents cursor` |
+| Otros (MCP) | `npx -y specflow mcp --root <proyecto>` | `AGENTS.md` vía `--agents codex` |
+
+Detalles en la [documentación de cada agente](https://angelsxrod.github.io/specflow/agentes/claude-code/).
+
+## CLI
+
+| Comando | Qué hace |
+| --- | --- |
+| `init`, `sync` | Prepara el proyecto y regenera los archivos de los agentes |
+| `new <slug>` | Crea una spec en `draft` |
+| `list`, `status`, `show <id>` | Consulta |
+| `add <id> plan\|tasks` | Crea el plan o las tareas |
+| `check [id]` | Valida la estructura |
+| `approve`, `start`, `finish <id>` | Cambia el estado con comprobaciones |
+| `next`, `done-task`, `check-criterion` | Avanza tareas y criterios |
+| `progress` | Actualiza `PROGRESS.md` |
+| `mcp` | Servidor MCP por stdio |
+
+Referencia completa: [CLI](https://angelsxrod.github.io/specflow/referencia/cli/) · [MCP](https://angelsxrod.github.io/specflow/referencia/mcp/) · [Formato](https://angelsxrod.github.io/specflow/referencia/formato/).
+
+## Desarrollo
+
+Requisitos: Node.js 24 y pnpm 11.
+
+```bash
+pnpm install
+pnpm test && pnpm lint && pnpm check-types && pnpm build
+pnpm gen:plugins   # tras cambiar un workflow
+pnpm docs:dev
+```
+
+| Paquete | Contenido |
+| --- | --- |
+| `packages/core` | Modelos, specs, validación, plantillas y workflows |
+| `packages/adapters` | Archivos de cada agente y plugins |
+| `packages/mcp` | Servidor MCP |
+| `packages/cli` | Paquete publicado `specflow` |
+| `apps/docs` | Documentación (Astro Starlight) |
+
+specflow se desarrolla con specflow: ver [`PROGRESS.md`](PROGRESS.md) y [`specs/`](specs/).
+
+## Licencia
+
+MIT
