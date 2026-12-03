@@ -1,0 +1,33 @@
+---
+title: Otros agentes (MCP)
+description: Conecta cualquier cliente MCP o agente que lea AGENTS.md.
+---
+
+## Cualquier cliente MCP
+
+El servidor habla MCP por stdio:
+
+```json
+{
+  "mcpServers": {
+    "specflow": {
+      "command": "npx",
+      "args": ["-y", "specflow", "mcp", "--root", "/ruta/al/proyecto"]
+    }
+  }
+}
+```
+
+Si omites `--root`, specflow usa la primera *root* que anuncie el cliente, luego `$CLAUDE_PROJECT_DIR` y por último el directorio de trabajo.
+
+Algunos clientes usan otra clave (por ejemplo VS Code: `"servers"` en `.vscode/mcp.json`); el comando y los argumentos son los mismos.
+
+El servidor expone:
+
+- **Herramientas** para leer y cambiar specs ([referencia MCP](/specflow/referencia/mcp/)).
+- **Prompts** `specify`, `plan`, `tasks`, `implement`, `verify` y `status`: en muchos clientes aparecen como comandos.
+- **Recursos** `specflow://workflow/<paso>` con las instrucciones de cada paso.
+
+## Agentes que leen AGENTS.md
+
+Muchos agentes (GitHub Copilot, Jules, Amp, Aider con configuración, etc.) leen `AGENTS.md`. Con `npx specflow init --agents codex` se añade allí el bloque con las reglas del flujo; el agente puede usar la CLI con `--json` aunque no tenga MCP.

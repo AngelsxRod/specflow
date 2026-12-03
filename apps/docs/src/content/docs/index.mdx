@@ -1,0 +1,54 @@
+---
+title: specflow
+description: Spec-Driven Development para agentes de IA. Una sola forma de trabajar en Claude Code, Codex, Gemini CLI y Cursor.
+template: splash
+hero:
+  tagline: Especifica primero, implementa después. El mismo flujo con cualquier agente de IA.
+  actions:
+    - text: Empezar
+      link: /specflow/guias/instalacion/
+      icon: right-arrow
+    - text: El flujo SDD
+      link: /specflow/guias/flujo/
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## ¿Qué es?
+
+**specflow** convierte cada mejora en una **spec** revisable antes de escribir código. Así trabajas tú y así trabaja tu agente de IA:
+
+1. **Especificar**: qué y por qué, con criterios de aceptación comprobables.
+2. **Aprobar**: la decisión es tuya; el agente no implementa nada en `draft`.
+3. **Planificar**: el agente explora el código y escribe el cómo.
+4. **Dividir en tareas**: una casilla por commit.
+5. **Implementar**: tarea por tarea, sin salirse de la spec.
+6. **Verificar**: cada criterio se comprueba y se marca.
+
+<CardGrid>
+  <Card title="Una fuente, muchos agentes" icon="puzzle">
+    Los pasos se escriben una vez y specflow los traduce a comandos, skills y reglas de cada agente.
+  </Card>
+  <Card title="CLI y MCP" icon="seti:json">
+    `specflow` para la terminal (con `--json` para agentes) y un servidor MCP con herramientas tipadas.
+  </Card>
+  <Card title="Plugins" icon="rocket">
+    Plugin para Claude Code y Codex, extensión para Gemini CLI y reglas para Cursor.
+  </Card>
+  <Card title="Archivos simples" icon="document">
+    Todo es Markdown versionado en tu repo: `spec.md`, `plan.md`, `tasks.md` y `PROGRESS.md`.
+  </Card>
+</CardGrid>
+
+## Cómo encaja
+
+```
+packages/core/assets/workflows/*.md   ← los pasos, escritos una sola vez
+              │
+   ┌──────────┼───────────────┬────────────────────┐
+   ▼          ▼               ▼                    ▼
+  CLI      servidor MCP    plugins              archivos por proyecto
+specflow   specflow mcp    Claude · Codex ·     (.claude, .agents, .gemini,
+                           Gemini               .cursor, AGENTS.md…)
+```
