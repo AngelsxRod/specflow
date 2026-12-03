@@ -71,6 +71,7 @@ export function syncAgents(root: string, agents: Agent[]) {
 }
 
 export async function init(root: string, options: InitOptions) {
+  mkdirSync(root, { recursive: true });
   const current = loadProject(root).config;
   const interactive = !options.yes && options.agents === undefined && process.stdin.isTTY;
   const answers = interactive ? await ask(options) : {};

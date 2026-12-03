@@ -28,6 +28,12 @@ describe("init", () => {
     expect(second.files.every((f) => f.status === "unchanged")).toBe(true);
   });
 
+  it("creates the project folder when it does not exist", async () => {
+    const root = join(mkdtempSync(join(tmpdir(), "specflow-init-")), "nuevo");
+    await init(root, { agents: "", yes: true });
+    expect(existsSync(join(root, "specflow.config.json"))).toBe(true);
+  });
+
   it("rejects unknown agents", async () => {
     const root = mkdtempSync(join(tmpdir(), "specflow-init-"));
     await expect(init(root, { agents: "copilot", yes: true })).rejects.toThrow(/desconocido/);
