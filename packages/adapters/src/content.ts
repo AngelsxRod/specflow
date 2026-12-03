@@ -1,0 +1,49 @@
+import type { Workflow } from "@specflow/core";
+
+/** Placeholder used in workflow bodies for the text the user typed after the command. */
+export const ARGS = "$ARGUMENTS";
+
+export function withArgs(body: string, replacement: string): string {
+  return body.split(ARGS).join(replacement);
+}
+
+/** Always-on instructions for agents that read a context file (AGENTS.md, GEMINI.md, rules). */
+export function agentGuide(): string {
+  return `## Spec-Driven Development (specflow)
+
+Este proyecto trabaja con specs: ningún cambio de comportamiento se implementa sin una spec aprobada.
+
+- Specs en la carpeta configurada en \`specflow.config.json\` (por defecto \`specs/<id>-<slug>/\`): \`spec.md\` (qué y por qué), \`plan.md\` (cómo) y \`tasks.md\` (una casilla por commit). \`PROGRESS.md\` es el índice.
+- Estados: \`draft\` → \`approved\` (lo decide el usuario) → \`in-progress\` → \`done\`.
+- Pasos: specify → plan → tasks → implement → verify. Usa los comandos \`specflow\` del agente o las herramientas MCP \`specflow\` (\`spec_list\`, \`spec_get\`, \`spec_create\`, \`spec_check\`, \`task_next\`…); si no hay MCP, la CLI: \`npx specflow <comando> --json\`.
+- Si algo no está en la spec, actualiza primero la spec y pregunta; nunca dejes spec y código diciendo cosas distintas.
+- Marca tareas y criterios solo cuando estén comprobados, y ejecuta \`specflow check\` antes de cerrar.`;
+}
+
+export function skillMarkdown(
+  workflows: Workflow[],
+  workflowLink: (name: string) => string,
+): string {
+  const steps = workflows
+    .map((w) => `| ${w.name} | ${w.description} | [${w.name}](${workflowLink(w.name)}) |`)
+    .join("\n");
+  return `---
+name: specflow
+description: Spec-Driven Development con specflow. Úsala cuando el usuario quiera especificar, planificar, dividir en tareas, implementar o verificar una mejora con specs (spec.md, plan.md, tasks.md), cuando mencione SDD, specs o PROGRESS.md, o cuando el proyecto tenga specflow.config.json.
+---
+
+# specflow
+
+${agentGuide().replace(/^## .*\n\n/, "")}
+
+## Pasos
+
+Lee el archivo del paso que corresponda y síguelo al pie de la letra.
+
+| Paso | Para qué | Instrucciones |
+| --- | --- | --- |
+${steps}
+
+Si no sabes en qué paso estás, ejecuta primero el paso **status**.
+`;
+}
