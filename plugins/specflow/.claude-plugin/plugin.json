@@ -1,0 +1,20 @@
+{
+  "name": "specflow",
+  "version": "0.1.0",
+  "description": "Spec-Driven Development para agentes de IA: CLI, servidor MCP y plugins para Claude Code, Codex, Gemini CLI y Cursor.",
+  "author": {
+    "name": "AngelsxRod",
+    "url": "https://github.com/AngelsxRod"
+  },
+  "homepage": "https://github.com/AngelsxRod/specflow",
+  "repository": "https://github.com/AngelsxRod/specflow",
+  "license": "MIT",
+  "keywords": [
+    "spec-driven-development",
+    "sdd",
+    "specs",
+    "planning",
+    "workflow",
+    "mcp"
+  ]
+}

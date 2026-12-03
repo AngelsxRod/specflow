@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "specflow": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "specflow",
+        "mcp"
+      ]
+    }
+  }
+}

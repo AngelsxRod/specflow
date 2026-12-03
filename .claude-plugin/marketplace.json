@@ -1,0 +1,15 @@
+{
+  "name": "specflow",
+  "description": "Spec-Driven Development para agentes de IA: CLI, servidor MCP y plugins para Claude Code, Codex, Gemini CLI y Cursor.",
+  "owner": {
+    "name": "AngelsxRod",
+    "url": "https://github.com/AngelsxRod"
+  },
+  "plugins": [
+    {
+      "name": "specflow",
+      "source": "./plugins/specflow",
+      "description": "Spec-Driven Development para agentes de IA: CLI, servidor MCP y plugins para Claude Code, Codex, Gemini CLI y Cursor."
+    }
+  ]
+}
