@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm --filter specflow build
+      - name: La versión del tag coincide con el paquete
+        run: |
+          version=$(node -p "require('./packages/cli/package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME ≠ v$version"; exit 1; }
+      - name: Empaqueta specflow.tar.gz
+        run: |
+          mkdir -p out/specflow
+          cp packages/cli/dist/index.mjs out/specflow/specflow.mjs
+          cp -R packages/cli/dist/assets out/specflow/assets
+          cp LICENSE README.md out/specflow/
+          tar -czf specflow.tar.gz -C out specflow
+          sha256sum specflow.tar.gz > specflow.tar.gz.sha256
+          node out/specflow/specflow.mjs --version
+      - name: Publica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" specflow.tar.gz specflow.tar.gz.sha256 \
+            --repo "$GITHUB_REPOSITORY" --title "specflow $GITHUB_REF_NAME" --generate-notes
