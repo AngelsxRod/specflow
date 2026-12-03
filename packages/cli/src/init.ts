@@ -72,13 +72,13 @@ export function syncAgents(root: string, agents: Agent[]) {
 
 export async function init(root: string, options: InitOptions) {
   const current = loadProject(root).config;
-  const interactive = !options.yes && !options.agents && process.stdin.isTTY;
+  const interactive = !options.yes && options.agents === undefined && process.stdin.isTTY;
   const answers = interactive ? await ask(options) : {};
   const config = configSchema.parse({
     ...current,
     ...(options.specsDir ? { specsDir: options.specsDir } : {}),
     ...(options.lang ? { lang: options.lang } : {}),
-    ...(options.agents ? { agents: parseAgents(options.agents) } : {}),
+    ...(options.agents !== undefined ? { agents: parseAgents(options.agents) } : {}),
     ...answers,
   });
   writeConfig(root, config);
