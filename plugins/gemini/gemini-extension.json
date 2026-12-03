@@ -5,10 +5,8 @@
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "specflow": {
-      "command": "npx",
+      "command": "specflow",
       "args": [
-        "-y",
-        "specflow",
         "mcp"
       ]
     }

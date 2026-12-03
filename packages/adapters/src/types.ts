@@ -13,4 +13,5 @@ export interface McpServer {
   args: string[];
 }
 
-export const MCP_SERVER: McpServer = { command: "npx", args: ["-y", "specflow", "mcp"] };
+/** Uses the installed `specflow` command (install.sh or a global link), not npx. */
+export const MCP_SERVER: McpServer = { command: "specflow", args: ["mcp"] };
