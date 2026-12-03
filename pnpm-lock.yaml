@@ -46,23 +46,13 @@ importers:
         version: link:../core
 
   packages/cli:
-    dependencies:
+    devDependencies:
       '@clack/prompts':
         specifier: 1.9.0
         version: 1.9.0
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
-      commander:
-        specifier: 15.1.0
-        version: 15.1.0
-      gray-matter:
-        specifier: 4.0.3
-        version: 4.0.3
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
-    devDependencies:
       '@specflow/adapters':
         specifier: workspace:*
         version: link:../adapters
@@ -72,9 +62,18 @@ importers:
       '@specflow/mcp':
         specifier: workspace:*
         version: link:../mcp
+      commander:
+        specifier: 15.1.0
+        version: 15.1.0
+      gray-matter:
+        specifier: 4.0.3
+        version: 4.0.3
       tsdown:
         specifier: 0.23.8
         version: 0.23.8(typescript@7.0.2)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/core:
     dependencies:

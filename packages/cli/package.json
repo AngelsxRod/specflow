@@ -35,17 +35,15 @@
     "build": "tsdown",
     "check-types": "tsc -p tsconfig.json"
   },
-  "dependencies": {
+  "devDependencies": {
     "@clack/prompts": "1.9.0",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "commander": "15.1.0",
-    "gray-matter": "4.0.3",
-    "zod": "4.6.7"
-  },
-  "devDependencies": {
     "@specflow/adapters": "workspace:*",
     "@specflow/core": "workspace:*",
     "@specflow/mcp": "workspace:*",
-    "tsdown": "0.23.8"
+    "commander": "15.1.0",
+    "gray-matter": "4.0.3",
+    "tsdown": "0.23.8",
+    "zod": "4.6.7"
   }
 }
