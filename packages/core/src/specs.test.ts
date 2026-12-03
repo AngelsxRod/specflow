@@ -28,9 +28,14 @@ beforeEach(() => {
 function fillSpec(id: string): void {
   const file = specPath(project, getSpec(project, id));
   const text = readFileSync(file, "utf8")
-    .replace("- [ ] **CA-1** <Comprobable con una prueba, un comando o un paso manual concreto.>",
-      "- [ ] **CA-1** El formulario no muestra autocompletado.\n- [ ] **CA-2** Los errores no cambian la altura.")
-    .replace("- [ ] <Pregunta que debe responder el usuario antes de aprobar.>", "- [x] ¿Aplica al login? Sí.");
+    .replace(
+      "- [ ] **CA-1** <Comprobable con una prueba, un comando o un paso manual concreto.>",
+      "- [ ] **CA-1** El formulario no muestra autocompletado.\n- [ ] **CA-2** Los errores no cambian la altura.",
+    )
+    .replace(
+      "- [ ] <Pregunta que debe responder el usuario antes de aprobar.>",
+      "- [x] ¿Aplica al login? Sí.",
+    );
   writeFileSync(file, text);
 }
 
@@ -93,7 +98,9 @@ describe("specs", () => {
     createSpec(project, { slug: "uno", title: "Primera" });
     const file = syncProgress(project);
     const text = readFileSync(file, "utf8");
-    expect(text).toContain("| [001](specs/001-uno/spec.md) | Primera | — | — | Borrador | 0/1 | — |");
+    expect(text).toContain(
+      "| [001](specs/001-uno/spec.md) | Primera | — | — | Borrador | 0/1 | — |",
+    );
     syncProgress(project);
     expect(readFileSync(file, "utf8").match(/specflow:status:start/g)).toHaveLength(1);
   });

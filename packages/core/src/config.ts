@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { type Config, configSchema } from "./schema.ts";
 import { safeJoin } from "./paths.ts";
+import { type Config, configSchema } from "./schema.ts";
 
 export const CONFIG_FILE = "specflow.config.json";
 

@@ -17,12 +17,17 @@ export function checkSpec(spec: Spec): Issue[] {
 
   for (const error of spec.metaErrors) add("error", "frontmatter", error);
   if (spec.meta.id !== spec.id) {
-    add("error", "id-mismatch", `El id del frontmatter (${spec.meta.id}) no coincide con la carpeta.`);
+    add(
+      "error",
+      "id-mismatch",
+      `El id del frontmatter (${spec.meta.id}) no coincide con la carpeta.`,
+    );
   }
 
   const present = new Set(headings(spec.body).map((h) => h.toLowerCase()));
   for (const name of SECTIONS[spec.lang].required) {
-    if (!present.has(name.toLowerCase())) add("error", "missing-section", `Falta la sección «${name}».`);
+    if (!present.has(name.toLowerCase()))
+      add("error", "missing-section", `Falta la sección «${name}».`);
   }
 
   if (spec.criteria.length === 0) {
@@ -30,7 +35,8 @@ export function checkSpec(spec: Spec): Issue[] {
   }
   const seen = new Set<string>();
   for (const criterion of spec.criteria) {
-    if (seen.has(criterion.id)) add("error", "duplicate-criterion", `${criterion.id} está repetido.`);
+    if (seen.has(criterion.id))
+      add("error", "duplicate-criterion", `${criterion.id} está repetido.`);
     seen.add(criterion.id);
     if (criterion.text.length === 0 || criterion.text.startsWith("<")) {
       add("warning", "placeholder-criterion", `${criterion.id} todavía es texto de plantilla.`);
@@ -50,9 +56,14 @@ export function checkSpec(spec: Spec): Issue[] {
   if (status === "done") {
     const pending = spec.criteria.filter((c) => !c.done);
     if (pending.length) {
-      add("error", "unverified-criteria", `Terminada con criterios sin verificar: ${pending.map((c) => c.id).join(", ")}.`);
+      add(
+        "error",
+        "unverified-criteria",
+        `Terminada con criterios sin verificar: ${pending.map((c) => c.id).join(", ")}.`,
+      );
     }
-    if (spec.tasks?.some((t) => !t.done)) add("error", "pending-tasks", "Terminada con tareas pendientes.");
+    if (spec.tasks?.some((t) => !t.done))
+      add("error", "pending-tasks", "Terminada con tareas pendientes.");
   }
   if (status === "in-progress" && spec.tasks?.length && spec.tasks.every((t) => t.done)) {
     add("warning", "ready-to-verify", "Todas las tareas están hechas: verifica y cierra la spec.");

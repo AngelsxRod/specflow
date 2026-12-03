@@ -38,9 +38,10 @@ export function syncProgress(project: Project): string {
     ? readFileSync(project.progressFile, "utf8")
     : renderTemplate(lang, "progress");
   const block = `${START}\n${statusTable(listSpecs(project), lang)}\n${END}`;
-  const next = current.includes(START) && current.includes(END)
-    ? current.replace(new RegExp(`${START}[\\s\\S]*?${END}`), block)
-    : `${current.trimEnd()}\n\n${block}\n`;
+  const next =
+    current.includes(START) && current.includes(END)
+      ? current.replace(new RegExp(`${START}[\\s\\S]*?${END}`), block)
+      : `${current.trimEnd()}\n\n${block}\n`;
   writeFileSync(project.progressFile, next);
   return project.progressFile;
 }

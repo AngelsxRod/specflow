@@ -169,7 +169,8 @@ export function transitionBlockers(spec: Spec, status: SpecStatus): string[] {
   }
   if (status === "done") {
     const pendingCriteria = spec.criteria.filter((c) => !c.done).map((c) => c.id);
-    if (pendingCriteria.length) blockers.push(`Criterios sin verificar: ${pendingCriteria.join(", ")}.`);
+    if (pendingCriteria.length)
+      blockers.push(`Criterios sin verificar: ${pendingCriteria.join(", ")}.`);
     const pendingTasks = (spec.tasks ?? []).filter((t) => !t.done).length;
     if (pendingTasks) blockers.push(`Quedan ${pendingTasks} tareas pendientes.`);
   }
@@ -186,10 +187,16 @@ export function setStatus(project: Project, ref: string, status: SpecStatus, for
   return getSpec(project, ref);
 }
 
-export function markCriterion(project: Project, ref: string, criterionId: string, done = true): Spec {
+export function markCriterion(
+  project: Project,
+  ref: string,
+  criterionId: string,
+  done = true,
+): Spec {
   const spec = getSpec(project, ref);
   const criterion = spec.criteria.find((c) => c.id === criterionId.toUpperCase());
-  if (!criterion) throw new SpecflowError(`La spec ${spec.id} no tiene el criterio ${criterionId}.`);
+  if (!criterion)
+    throw new SpecflowError(`La spec ${spec.id} no tiene el criterio ${criterionId}.`);
   writeMeta(project, spec, spec.meta, setCheckbox(spec.body, criterion.line, done));
   return getSpec(project, ref);
 }
@@ -222,7 +229,8 @@ export function nextStep(project: Project, ref?: string): NextStep {
     return { spec, hint: `Todas las tareas de ${spec.id} están hechas: verifica sus criterios.` };
   }
   const approved = byPhase.find((s) => s.meta.status === "approved");
-  if (approved) return { spec: approved, hint: `Planifica la spec ${approved.id} (plan.md y tasks.md).` };
+  if (approved)
+    return { spec: approved, hint: `Planifica la spec ${approved.id} (plan.md y tasks.md).` };
   const draft = byPhase.find((s) => s.meta.status === "draft");
   if (draft) {
     return {

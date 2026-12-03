@@ -13,7 +13,9 @@ export const agentSchema = z.enum(AGENTS);
 export type Agent = z.infer<typeof agentSchema>;
 
 /** Spec ids are zero-padded sequence numbers ("001"). */
-export const specIdSchema = z.string().regex(/^\d{3,}$/, "El id debe ser numérico, por ejemplo 001");
+export const specIdSchema = z
+  .string()
+  .regex(/^\d{3,}$/, "El id debe ser numérico, por ejemplo 001");
 export const slugSchema = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Usa minúsculas, números y guiones")

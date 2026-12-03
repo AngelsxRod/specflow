@@ -8,7 +8,10 @@ import type { Lang } from "./schema.ts";
  * next to the bundled CLI (`dist/assets`) on build.
  */
 function findAssetsDir(): string {
-  const candidates = [new URL("../assets/", import.meta.url), new URL("./assets/", import.meta.url)];
+  const candidates = [
+    new URL("../assets/", import.meta.url),
+    new URL("./assets/", import.meta.url),
+  ];
   for (const url of candidates) {
     const dir = fileURLToPath(url);
     if (existsSync(`${dir}workflows`)) return dir;
