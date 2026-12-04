@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadWorkflows } from "@specflow/core";
+import { format } from "prettier";
 import { describe, expect, it } from "vitest";
 import {
   AGENT_TABLE,
@@ -138,6 +139,35 @@ describe("applyActions", () => {
   it("refuses to write outside the project", () => {
     const root = mkdtempSync(join(tmpdir(), "specflow-adapters-"));
     expect(() => applyActions(root, [{ kind: "write", path: "../x", content: "" }])).toThrow();
+  });
+});
+
+describe("Prettier", () => {
+  it("leaves the agent guide block untouched", async () => {
+    const root = mkdtempSync(join(tmpdir(), "specflow-prettier-"));
+    writeFileSync(join(root, "AGENTS.md"), "# Reglas propias\n");
+    const actions = projectFiles("codex", workflows).filter((f) => f.kind === "block");
+    applyActions(root, actions);
+    const text = readFileSync(join(root, "AGENTS.md"), "utf8");
+    expect(await format(text, { parser: "markdown" })).toBe(text);
+    expect(applyActions(root, actions).every((r) => r.status === "unchanged")).toBe(true);
+  });
+
+  it("rewrites an old block to the new layout without duplicating it", () => {
+    const root = mkdtempSync(join(tmpdir(), "specflow-prettier-"));
+    writeFileSync(
+      join(root, "AGENTS.md"),
+      "# Reglas\n\n<!-- specflow:start -->\nviejo\n<!-- specflow:end -->\n\nfinal\n",
+    );
+    applyActions(
+      root,
+      projectFiles("codex", workflows).filter((f) => f.kind === "block"),
+    );
+    const text = readFileSync(join(root, "AGENTS.md"), "utf8");
+    expect(text.match(/specflow:start/g)).toHaveLength(1);
+    expect(text).toContain("<!-- specflow:start -->\n\n## Spec-Driven Development");
+    expect(text).not.toContain("viejo");
+    expect(text.endsWith("<!-- specflow:end -->\n\nfinal\n")).toBe(true);
   });
 });
 

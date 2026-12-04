@@ -31,6 +31,7 @@ pnpm docs:build
 - Commits: Conventional Commits sin scope, descripción en español e imperativo (`feat: agrega …`), un commit por cambio lógico.
 
 <!-- specflow:start -->
+
 ## Spec-Driven Development (specflow)
 
 Este proyecto trabaja con specs: ningún cambio de comportamiento se implementa sin una spec aprobada.
@@ -41,4 +42,5 @@ Este proyecto trabaja con specs: ningún cambio de comportamiento se implementa 
 - Si algo no está en la spec, actualiza primero la spec y pregunta; nunca dejes spec y código diciendo cosas distintas.
 - Cuando necesites una decisión del usuario, pregunta con opciones: usa tu herramienta de preguntas (`AskUserQuestion` en Claude Code, `request_user_input` en Codex cuando esté disponible, `question` en OpenCode). Una decisión por pregunta, de 2 a 4 opciones concretas con una explicación corta, la recomendada primero con «(Recomendado)» y como mucho 4 preguntas por vez. Si no tienes esa herramienta, escribe la pregunta con opciones numeradas para que baste responder con un número. Anota cada respuesta en la spec (`- [x] ¿…? Respuesta`) antes de seguir.
 - Marca tareas y criterios solo cuando estén comprobados, y ejecuta `specflow check` antes de cerrar.
+
 <!-- specflow:end -->

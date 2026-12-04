@@ -9,7 +9,8 @@ const BLOCK_END = "<!-- specflow:end -->";
 export type ApplyResult = { path: string; status: "created" | "updated" | "unchanged" };
 
 function upsertBlock(current: string, content: string): string {
-  const block = `${BLOCK_START}\n${content}\n${BLOCK_END}`;
+  // Blank lines around the content: the layout Prettier leaves, so formatting changes nothing.
+  const block = `${BLOCK_START}\n\n${content}\n\n${BLOCK_END}`;
   if (current.includes(BLOCK_START) && current.includes(BLOCK_END)) {
     return current.replace(new RegExp(`${BLOCK_START}[\\s\\S]*?${BLOCK_END}`), block);
   }
