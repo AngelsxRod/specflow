@@ -107,6 +107,17 @@ specflow solo toca su propia entrada en esos archivos y guarda tu elección en `
 Cursor guarda las reglas de usuario en su configuración, no en un archivo, y su `~/.cursor/mcp.json` global tiene fallos reportados. Si el MCP no aparece, instala Cursor con alcance proyecto.
 :::
 
+### Proyectos con Prettier
+
+specflow escribe sus bloques (`AGENTS.md`, `GEMINI.md`) y la tabla de `PROGRESS.md` con el formato que deja Prettier, así que formatear no cambia nada y `specflow sync` o `specflow progress` no dejan diferencias. Los archivos que specflow genera completos conviene excluirlos en `.prettierignore`:
+
+```text
+.claude/skills/specflow
+.claude/commands/specflow
+.agents/skills/specflow
+.mcp.json
+```
+
 ## 3. Crea tu primera spec
 
 Pídeselo a tu agente con el comando del paso **specify** (por ejemplo `/specflow:specify quitar el autocompletado de los formularios`) o desde la terminal:
