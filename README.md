@@ -56,7 +56,7 @@ Detalles en la [documentación de cada agente](https://angelsxrod.github.io/spec
 
 | Comando | Qué hace |
 | --- | --- |
-| `init`, `sync` | Prepara el proyecto y regenera los archivos de los agentes |
+| `init`, `sync` | Prepara el proyecto (o, con `--scope global`, tu configuración de usuario) y regenera los archivos de los agentes |
 | `new <slug>` | Crea una spec en `draft` |
 | `list`, `status`, `show <id>` | Consulta |
 | `add <id> plan\|tasks` | Crea el plan o las tareas |

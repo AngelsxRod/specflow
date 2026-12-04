@@ -65,7 +65,7 @@ En la raíz de tu repositorio:
 specflow init
 ```
 
-El asistente pregunta qué agentes usas y el idioma de las plantillas. Sin preguntas:
+El asistente pregunta primero el **alcance de instalación** (Proyecto o Global), después qué agentes usas y el idioma de las plantillas. Sin preguntas:
 
 ```bash
 specflow init --agents claude,codex,gemini,cursor --lang es --yes
@@ -81,6 +81,29 @@ Esto crea:
 | Archivos del agente | Comandos, skills, reglas y configuración MCP (ver cada agente) |
 
 `init` es idempotente: puedes repetirlo para añadir agentes. Tras actualizar specflow, ejecuta `specflow sync` para regenerar los archivos de los agentes.
+
+### Alcance: proyecto o global
+
+Con **Proyecto** (por defecto, `--scope project`) todo queda dentro del repositorio. specflow se niega a hacerlo en tu carpeta personal o en una que la contenga: allí `.claude/`, `.codex/` o `.gemini/` son tu configuración de usuario y specflow acabaría activo en todos tus proyectos.
+
+Con **Global** (`--scope global`) los comandos, la skill y el MCP quedan disponibles en todos tus proyectos:
+
+```bash
+specflow init --scope global --agents claude,codex
+```
+
+| Agente | Skill y comandos | Guía | MCP |
+| --- | --- | --- | --- |
+| Claude Code | `~/.claude/skills/specflow/`, `~/.claude/commands/specflow/` | — (la da la skill) | `~/.claude.json` (`mcpServers.specflow`) |
+| Codex CLI | `~/.agents/skills/specflow/` | `~/.codex/AGENTS.md` | `~/.codex/config.toml` |
+| Gemini CLI | `~/.gemini/commands/specflow/` | `~/.gemini/GEMINI.md` | `~/.gemini/settings.json` |
+| Cursor | `~/.cursor/commands/` | — (pégala en Settings → Rules) | `~/.cursor/mcp.json` |
+
+specflow solo toca su propia entrada en esos archivos y guarda tu elección en `~/.config/specflow/config.json`; `specflow sync --scope global` la regenera. El servidor MCP global trabaja sobre el proyecto que tengas abierto. En cada proyecto, ejecuta `specflow init` **sin agentes** para crear `specs/` y `PROGRESS.md`. Un mismo agente no puede estar instalado en global y en el proyecto a la vez.
+
+:::caution[Cursor]
+Cursor guarda las reglas de usuario en su configuración, no en un archivo, y su `~/.cursor/mcp.json` global tiene fallos reportados. Si el MCP no aparece, instala Cursor con alcance proyecto.
+:::
 
 ## 3. Crea tu primera spec
 

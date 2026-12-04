@@ -21,10 +21,19 @@ Los errores se escriben en stderr y el proceso sale con código `1`.
 
 | Comando | Qué hace |
 | --- | --- |
-| `init [-a claude,codex,gemini,cursor] [-l es\|en] [--specs-dir specs] [-y]` | Crea la configuración, la carpeta de specs, `PROGRESS.md` y los archivos de cada agente. Idempotente |
-| `sync` | Regenera los archivos de los agentes configurados |
+| `init [-s project\|global] [-a claude,codex,gemini,cursor] [-l es\|en] [--specs-dir specs] [-y]` | Con alcance `project` (por defecto) crea la configuración, la carpeta de specs, `PROGRESS.md` y los archivos de cada agente. Con `global` instala los agentes en tu configuración de usuario. Idempotente |
+| `sync [-s project\|global]` | Regenera los archivos de los agentes del alcance indicado (por defecto `project`) |
 | `progress` | Reescribe la tabla de estado de `PROGRESS.md` |
 | `mcp [--root <dir>]` | Inicia el servidor MCP por stdio |
+
+### Alcance de instalación
+
+`-s, --scope` decide dónde escribe `init`:
+
+- **`project`** (por defecto): solo dentro de la raíz del proyecto. Se niega si la raíz es tu carpeta personal (`$HOME`) o una carpeta que la contiene (`/`, `/home`…), también a través de enlaces simbólicos: los archivos de los agentes se aplicarían a todos tus proyectos. Si encuentra restos de una instalación así, los lista para que los borres.
+- **`global`**: escribe en la configuración de usuario de cada agente (ver [Instalación](/specflow/guias/instalacion/#alcance-proyecto-o-global)) y guarda los agentes en `$XDG_CONFIG_HOME/specflow/config.json` (por defecto `~/.config/specflow/config.json`). No crea `specflow.config.json`, `specs/` ni `PROGRESS.md`.
+
+Un agente se instala en un solo alcance: `init` y `sync` fallan sin escribir nada si el agente ya está en el otro. Con `--json`, `init` y `sync` devuelven `{ scope, files, notes }` (`init` añade `config`); `notes` lleva los avisos, por ejemplo lo que Cursor no permite instalar en global.
 
 ## Specs
 
