@@ -7,4 +7,4 @@
 - [x] feat: agrega la opción de otro agente con configuración manual — CA-9
 - [x] feat: agrega el selector de agentes con grupos y búsqueda — CA-1, CA-2, CA-3
 - [x] docs: documenta el selector, OpenCode y la opción manual — CA-8
-- [ ] Verificar: pruebas, lint, tipos, build y prueba manual del selector
+- [x] Verificar: pruebas, lint, tipos, build y prueba manual del selector

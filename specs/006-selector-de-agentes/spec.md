@@ -1,7 +1,7 @@
 ---
 id: '006'
 title: Selector de agentes y soporte de OpenCode
-status: in-progress
+status: done
 phase: 2
 created: '2026-12-04'
 ---
@@ -27,16 +27,16 @@ El selector de `specflow init` es un multiselect plano con cuatro agentes (claud
 
 ## Criterios de aceptación
 
-- [ ] **CA-1** El selector muestra los grupos Universal y Agentes adicionales, con la ruta junto a cada agente adicional (prueba del render del prompt).
-- [ ] **CA-2** Escribir texto filtra las opciones; ↑↓, espacio, ctrl+a y enter hacen lo descrito; al confirmar se imprime «Seleccionados: …» (prueba del prompt con entradas simuladas).
-- [ ] **CA-3** Los agentes universales quedan incluidos aunque el usuario no marque ninguno adicional.
-- [ ] **CA-4** `specflow init --agents opencode --yes` crea `.agents/skills/specflow/` (o la ruta que confirme el plan), los comandos de OpenCode y la entrada `mcp.specflow` en `opencode.json` sin borrar el resto; una segunda ejecución deja todo `unchanged`.
-- [ ] **CA-5** Con `--scope global`, OpenCode escribe en `~/.config/opencode/` (test con `HOME` temporal).
-- [ ] **CA-6** Añadir un agente de prueba a la tabla basta para que aparezca en el selector, en `--agents`, en el esquema de la config y en `projectFiles` (test que lo comprueba).
-- [ ] **CA-7** `--agents a,b,c` no abre el menú; los snapshots de los agentes actuales no cambian salvo lo que la spec pide.
-- [ ] **CA-8** La documentación de referencia lista OpenCode, el selector, la opción «Otro agente» y la tabla de rutas por agente y alcance.
-- [ ] **CA-9** Elegir «Otro agente (manual)» escribe solo el skill en `.agents/skills` (o `~/.agents/skills` en global) e imprime las instrucciones para registrar `specflow mcp` a mano.
-- [ ] **CA-10** Con varios agentes universales seleccionados existe una sola copia del skill en `.agents/skills` y ninguna en `.opencode/skills` ni `.gemini/skills`.
+- [x] **CA-1** El selector muestra los grupos Universal y Agentes adicionales, con la ruta junto a cada agente adicional (prueba del render del prompt).
+- [x] **CA-2** Escribir texto filtra las opciones; ↑↓, espacio, ctrl+a y enter hacen lo descrito; al confirmar se imprime «Seleccionados: …» (prueba del prompt con entradas simuladas).
+- [x] **CA-3** Los agentes universales quedan incluidos aunque el usuario no marque ninguno adicional.
+- [x] **CA-4** `specflow init --agents opencode --yes` crea `.agents/skills/specflow/` (o la ruta que confirme el plan), los comandos de OpenCode y la entrada `mcp.specflow` en `opencode.json` sin borrar el resto; una segunda ejecución deja todo `unchanged`.
+- [x] **CA-5** Con `--scope global`, OpenCode escribe en `~/.config/opencode/` (test con `HOME` temporal).
+- [x] **CA-6** Añadir un agente de prueba a la tabla basta para que aparezca en el selector, en `--agents`, en el esquema de la config y en `projectFiles` (test que lo comprueba).
+- [x] **CA-7** `--agents a,b,c` no abre el menú; los snapshots de los agentes actuales no cambian salvo lo que la spec pide.
+- [x] **CA-8** La documentación de referencia lista OpenCode, el selector, la opción «Otro agente» y la tabla de rutas por agente y alcance.
+- [x] **CA-9** Elegir «Otro agente (manual)» escribe solo el skill en `.agents/skills` (o `~/.agents/skills` en global) e imprime las instrucciones para registrar `specflow mcp` a mano.
+- [x] **CA-10** Con varios agentes universales seleccionados existe una sola copia del skill en `.agents/skills` y ninguna en `.opencode/skills` ni `.gemini/skills`.
 
 ## Fuera de alcance
 
