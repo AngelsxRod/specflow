@@ -24,7 +24,7 @@ Llevar specflow de la versión inicial (CLI, MCP y plugins funcionando en local)
 | [004](specs/004-distribuir-sin-npm/spec.md) | Distribuir specflow sin npm | 1 | — | Hecha | 6/6 | 7/7 |
 | [005](specs/005-alcance-de-instalacion/spec.md) | Alcance de instalación: proyecto o global | 2 | — | Hecha | 9/9 | 5/5 |
 | [006](specs/006-selector-de-agentes/spec.md) | Selector de agentes y soporte de OpenCode | 2 | — | Hecha | 10/10 | 6/6 |
-| [007](specs/007-preguntas-con-opciones/spec.md) | Preguntas al usuario con opciones | 2 | — | En curso | 0/5 | 0/5 |
+| [007](specs/007-preguntas-con-opciones/spec.md) | Preguntas al usuario con opciones | 2 | — | Hecha | 5/5 | 5/5 |
 <!-- specflow:status:end -->
 
 ## Notas para la siguiente sesión

@@ -1,7 +1,7 @@
 ---
 id: '007'
 title: Preguntas al usuario con opciones
-status: in-progress
+status: done
 phase: 2
 created: '2026-12-04'
 ---
@@ -21,11 +21,11 @@ created: '2026-12-04'
 
 ## Criterios de aceptación
 
-- [ ] **CA-1** La guía común (`agentGuide`), y con ella `SKILL.md`, `AGENTS.md`, `GEMINI.md` y la regla de Cursor, incluye la regla de preguntar con opciones, con los nombres de las herramientas y el modo sin herramienta (prueba de adapters).
-- [ ] **CA-2** Los pasos `specify`, `plan`, `implement` y `status` piden preguntar con opciones en cada punto donde necesitan una decisión del usuario, y `specify` pide anotar las respuestas en la spec y ofrecer la aprobación como pregunta (prueba sobre `loadWorkflows()`).
-- [ ] **CA-3** Las plantillas `es` y `en` de `spec.md` muestran una pregunta abierta con opciones, y `specflow check` sigue detectando las preguntas abiertas sin marcar (prueba de core).
-- [ ] **CA-4** `pnpm gen:plugins` regenera los plugins con los pasos nuevos y la CI no encuentra diferencias.
-- [ ] **CA-5** La guía del flujo de la documentación explica cómo pregunta el agente.
+- [x] **CA-1** La guía común (`agentGuide`), y con ella `SKILL.md`, `AGENTS.md`, `GEMINI.md` y la regla de Cursor, incluye la regla de preguntar con opciones, con los nombres de las herramientas y el modo sin herramienta (prueba de adapters).
+- [x] **CA-2** Los pasos `specify`, `plan`, `implement` y `status` piden preguntar con opciones en cada punto donde necesitan una decisión del usuario, y `specify` pide anotar las respuestas en la spec y ofrecer la aprobación como pregunta (prueba sobre `loadWorkflows()`).
+- [x] **CA-3** Las plantillas `es` y `en` de `spec.md` muestran una pregunta abierta con opciones, y `specflow check` sigue detectando las preguntas abiertas sin marcar (prueba de core).
+- [x] **CA-4** `pnpm gen:plugins` regenera los plugins con los pasos nuevos y la CI no encuentra diferencias.
+- [x] **CA-5** La guía del flujo de la documentación explica cómo pregunta el agente.
 
 ## Fuera de alcance
 

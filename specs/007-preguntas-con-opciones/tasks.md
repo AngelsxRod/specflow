@@ -6,4 +6,4 @@
 - [x] feat: hace que los pasos pregunten con opciones y regenera los plugins — CA-2, CA-4
 - [x] feat: muestra opciones en las preguntas abiertas de la plantilla — CA-3
 - [x] docs: explica cómo pregunta el agente — CA-5
-- [ ] Verificar: pruebas, lint, tipos, build, plugins y documentación
+- [x] Verificar: pruebas, lint, tipos, build, plugins y documentación
