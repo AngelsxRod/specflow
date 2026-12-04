@@ -13,6 +13,7 @@ import {
   scopeNotes,
 } from "./agents.ts";
 import { applyActions } from "./apply.ts";
+import { agentGuide, skillMarkdown } from "./content.ts";
 import { pluginFiles } from "./plugins.ts";
 
 const workflows = loadWorkflows();
@@ -137,6 +138,27 @@ describe("applyActions", () => {
   it("refuses to write outside the project", () => {
     const root = mkdtempSync(join(tmpdir(), "specflow-adapters-"));
     expect(() => applyActions(root, [{ kind: "write", path: "../x", content: "" }])).toThrow();
+  });
+});
+
+describe("agentGuide", () => {
+  it("tells every agent to ask with options", () => {
+    const guides = [
+      agentGuide(),
+      agentGuide("global"),
+      skillMarkdown(workflows, (n) => n),
+      ...["claude", "cursor"].flatMap((agent) =>
+        projectFiles(agent, workflows)
+          .filter((f) => f.kind === "write" && /SKILL\.md$|\.mdc$/.test(f.path))
+          .map((f) => (f.kind === "write" ? f.content : "")),
+      ),
+    ];
+    for (const text of guides) {
+      expect(text).toContain("pregunta con opciones");
+      expect(text).toMatch(/AskUserQuestion[\s\S]*request_user_input[\s\S]*question/);
+      expect(text).toContain("«(Recomendado)»");
+      expect(text).toContain("opciones numeradas");
+    }
   });
 });
 
