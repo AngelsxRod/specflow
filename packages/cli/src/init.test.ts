@@ -255,3 +255,31 @@ describe("OpenCode", () => {
     ]);
   });
 });
+
+describe("other agent (manual)", () => {
+  it("installs only the shared skill and explains how to register the MCP", async () => {
+    const root = mkdtempSync(join(tmpdir(), "specflow-init-"));
+    const result = await init(root, { agents: "manual", yes: true });
+    const agentFiles = tree(root).filter(
+      (f) => !["specflow.config.json", "PROGRESS.md", "specs/.gitkeep"].includes(f),
+    );
+    expect(agentFiles.every((f) => f.startsWith(".agents/skills/specflow/"))).toBe(true);
+    expect(agentFiles).toContain(".agents/skills/specflow/SKILL.md");
+    expect(result.notes.join("\n")).toMatch(/specflow[\s\S]*\["mcp"\]/);
+  });
+
+  it("uses ~/.agents/skills with the global scope", async () => {
+    const result = await init(mkdtempSync(join(tmpdir(), "specflow-cwd-")), {
+      scope: "global",
+      agents: "manual",
+      yes: true,
+    });
+    expect(tree(home).filter((f) => !f.startsWith(".config/"))).toEqual(
+      expect.arrayContaining([".agents/skills/specflow/SKILL.md"]),
+    );
+    expect(tree(home).every((f) => f.startsWith(".agents/") || f.startsWith(".config/"))).toBe(
+      true,
+    );
+    expect(result.notes[0]).toContain("~/.agents/skills/specflow");
+  });
+});

@@ -42,9 +42,9 @@ args = [${MCP_SERVER.args.map((a) => JSON.stringify(a)).join(", ")}]
 
 /**
  * How the selector groups an agent: `universal` agents read the shared `.agents/skills` folder,
- * `additional` ones need their own folder.
+ * `additional` ones need their own folder and `manual` covers agents specflow does not configure.
  */
-export type AgentGroup = "universal" | "additional";
+export type AgentGroup = "universal" | "additional" | "manual";
 
 /** One row of the agent table: everything specflow needs to know to install an agent. */
 export interface AgentDef {
@@ -186,6 +186,17 @@ export const AGENT_TABLE: AgentDef[] = [
             "El MCP global de Cursor (~/.cursor/mcp.json) tiene fallos reportados; si no aparece, instala specflow en el proyecto con --scope project.",
           ]
         : [],
+  },
+  {
+    id: "manual",
+    label: "Otro agente (manual)",
+    group: "manual",
+    location: { project: ".agents/skills", global: "~/.agents/skills" },
+    files: (workflows) => skillFiles(UNIVERSAL_SKILL, workflows),
+    notes: (scope) => [
+      `Otro agente: la skill quedó en ${scope === "global" ? "~/.agents/skills/specflow" : ".agents/skills/specflow"}. Si tu agente no lee esa carpeta, cópiala a la suya.`,
+      'Para las herramientas MCP, registra en tu agente un servidor stdio con el comando «specflow» y los argumentos ["mcp"] (guía: https://angelsxrod.github.io/specflow/agentes/otros/).',
+    ],
   },
 ];
 

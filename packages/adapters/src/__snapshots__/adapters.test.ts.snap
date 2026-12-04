@@ -91,6 +91,18 @@ exports[`projectFiles > generates stable files for gemini 1`] = `
 ]
 `;
 
+exports[`projectFiles > generates stable files for manual 1`] = `
+[
+  "write .agents/skills/specflow/SKILL.md",
+  "write .agents/skills/specflow/workflows/specify.md",
+  "write .agents/skills/specflow/workflows/plan.md",
+  "write .agents/skills/specflow/workflows/tasks.md",
+  "write .agents/skills/specflow/workflows/implement.md",
+  "write .agents/skills/specflow/workflows/verify.md",
+  "write .agents/skills/specflow/workflows/status.md",
+]
+`;
+
 exports[`projectFiles > generates stable files for opencode 1`] = `
 [
   "write .agents/skills/specflow/SKILL.md",
@@ -173,6 +185,18 @@ exports[`projectFiles > generates stable global files for gemini 1`] = `
   "write .gemini/commands/specflow/status.toml",
   "block .gemini/GEMINI.md",
   "json-mcp .gemini/settings.json",
+]
+`;
+
+exports[`projectFiles > generates stable global files for manual 1`] = `
+[
+  "write .agents/skills/specflow/SKILL.md",
+  "write .agents/skills/specflow/workflows/specify.md",
+  "write .agents/skills/specflow/workflows/plan.md",
+  "write .agents/skills/specflow/workflows/tasks.md",
+  "write .agents/skills/specflow/workflows/implement.md",
+  "write .agents/skills/specflow/workflows/verify.md",
+  "write .agents/skills/specflow/workflows/status.md",
 ]
 `;
 

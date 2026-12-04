@@ -210,7 +210,7 @@ export async function init(root: string, options: InitOptions): Promise<InstallR
   if (!existsSync(keep)) writeFileSync(keep, "");
   syncProgress(project);
   if (interactive) clack.outro("Listo. Crea tu primera spec con «specflow new <slug>».");
-  return { scope: "project", config, files, notes: [] };
+  return { scope: "project", config, files, notes: notesFor(config.agents, "project") };
 }
 
 /** `specflow sync`: regenerates the agent files of the given scope. */
@@ -227,5 +227,5 @@ export function sync(root: string, scope: Scope): Omit<InstallResult, "config"> 
   assertProjectRoot(root);
   const agents = parseAgentList(loadProject(root).config.agents);
   assertNoConflict("project", root, agents);
-  return { scope, files: syncAgents(root, agents), notes: [] };
+  return { scope, files: syncAgents(root, agents), notes: notesFor(agents, "project") };
 }
