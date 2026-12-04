@@ -1,7 +1,7 @@
 ---
-id: '008'
+id: 008
 title: Bloques y tablas compatibles con Prettier
-status: draft
+status: in-progress
 phase: 2
 ticket: el-master
 created: '2026-12-04'
