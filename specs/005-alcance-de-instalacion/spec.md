@@ -1,7 +1,7 @@
 ---
 id: '005'
 title: 'Alcance de instalación: proyecto o global'
-status: in-progress
+status: done
 phase: 2
 created: '2026-12-04'
 ---
@@ -32,15 +32,15 @@ created: '2026-12-04'
 
 ## Criterios de aceptación
 
-- [ ] **CA-1** `specflow init --scope project` en una carpeta normal se comporta como hoy; los tests actuales de `init` siguen pasando.
-- [ ] **CA-2** `init` y `sync` con alcance proyecto cuya raíz resuelve a `$HOME` o a una carpeta que la contiene (también a través de un enlace simbólico) fallan sin escribir nada y el mensaje sugiere entrar a un proyecto o usar `--scope global`; si existe `~/specflow.config.json`, el mensaje lista los archivos generados. Test con `HOME` temporal.
-- [ ] **CA-3** `specflow init --scope global --agents claude,codex,gemini,cursor` (test con `HOME` temporal) escribe solo las rutas de la tabla y `~/.config/specflow/config.json`, y no crea `specflow.config.json`, `specs/` ni `PROGRESS.md`.
-- [ ] **CA-4** La fusión en `~/.claude.json`, `~/.gemini/settings.json`, `~/.cursor/mcp.json`, `~/.codex/config.toml`, `~/.codex/AGENTS.md` y `~/.gemini/GEMINI.md` conserva el contenido ajeno; una segunda ejecución deja todo `unchanged`; si un JSON existente no se puede leer, falla sin escribir.
-- [ ] **CA-5** `specflow sync --scope global` regenera los agentes guardados en la config de usuario.
-- [ ] **CA-6** Con Cursor en alcance global, la salida muestra el aviso de User Rules y del MCP global.
-- [ ] **CA-7** En modo interactivo, «Alcance de instalación» es la primera pregunta y Proyecto es la opción por defecto.
-- [ ] **CA-8** Instalar un agente en alcance proyecto cuando ya está en global (y al revés, desde un proyecto que ya lo tiene) falla sin escribir nada y nombra los agentes en conflicto. Test con `HOME` temporal.
-- [ ] **CA-9** La referencia de la CLI en `apps/docs/src/content/docs/referencia/` documenta `--scope`, la protección de `$HOME` y las rutas globales.
+- [x] **CA-1** `specflow init --scope project` en una carpeta normal se comporta como hoy; los tests actuales de `init` siguen pasando.
+- [x] **CA-2** `init` y `sync` con alcance proyecto cuya raíz resuelve a `$HOME` o a una carpeta que la contiene (también a través de un enlace simbólico) fallan sin escribir nada y el mensaje sugiere entrar a un proyecto o usar `--scope global`; si existe `~/specflow.config.json`, el mensaje lista los archivos generados. Test con `HOME` temporal.
+- [x] **CA-3** `specflow init --scope global --agents claude,codex,gemini,cursor` (test con `HOME` temporal) escribe solo las rutas de la tabla y `~/.config/specflow/config.json`, y no crea `specflow.config.json`, `specs/` ni `PROGRESS.md`.
+- [x] **CA-4** La fusión en `~/.claude.json`, `~/.gemini/settings.json`, `~/.cursor/mcp.json`, `~/.codex/config.toml`, `~/.codex/AGENTS.md` y `~/.gemini/GEMINI.md` conserva el contenido ajeno; una segunda ejecución deja todo `unchanged`; si un JSON existente no se puede leer, falla sin escribir.
+- [x] **CA-5** `specflow sync --scope global` regenera los agentes guardados en la config de usuario.
+- [x] **CA-6** Con Cursor en alcance global, la salida muestra el aviso de User Rules y del MCP global.
+- [x] **CA-7** En modo interactivo, «Alcance de instalación» es la primera pregunta y Proyecto es la opción por defecto.
+- [x] **CA-8** Instalar un agente en alcance proyecto cuando ya está en global (y al revés, desde un proyecto que ya lo tiene) falla sin escribir nada y nombra los agentes en conflicto. Test con `HOME` temporal.
+- [x] **CA-9** La referencia de la CLI en `apps/docs/src/content/docs/referencia/` documenta `--scope`, la protección de `$HOME` y las rutas globales.
 
 ## Fuera de alcance
 
