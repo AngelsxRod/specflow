@@ -36,4 +36,4 @@
 
 ## Preguntas abiertas
 
-- [ ] <Pregunta que debe responder el usuario antes de aprobar.>
+- [ ] <¿Pregunta que debe responder el usuario antes de aprobar? Opciones: A (recomendada) · B · C>

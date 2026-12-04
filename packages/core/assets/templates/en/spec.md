@@ -36,4 +36,4 @@
 
 ## Open questions
 
-- [ ] <Question the user must answer before approval.>
+- [ ] <Question the user must answer before approval? Options: A (recommended) · B · C>

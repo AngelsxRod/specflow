@@ -33,7 +33,7 @@ function fillSpec(id: string): void {
       "- [ ] **CA-1** El formulario no muestra autocompletado.\n- [ ] **CA-2** Los errores no cambian la altura.",
     )
     .replace(
-      "- [ ] <Pregunta que debe responder el usuario antes de aprobar.>",
+      "- [ ] <¿Pregunta que debe responder el usuario antes de aprobar? Opciones: A (recomendada) · B · C>",
       "- [x] ¿Aplica al login? Sí.",
     );
   writeFileSync(file, text);
@@ -110,5 +110,15 @@ describe("safeJoin", () => {
   it("refuses paths outside the base", () => {
     expect(() => safeJoin("/tmp/a", "../b")).toThrow(/fuera del proyecto/);
     expect(safeJoin("/tmp/a", "b/c")).toBe("/tmp/a/b/c");
+  });
+});
+
+describe("open questions with options", () => {
+  it("the template shows options and still counts as an open question", () => {
+    const spec = createSpec(project, { slug: "con-opciones" });
+    const text = readFileSync(specPath(project, spec), "utf8");
+    expect(text).toMatch(/- \[ \] <¿.+\? Opciones: A \(recomendada\) · B · C>/);
+    expect(getSpec(project, spec.id).openQuestions).toHaveLength(1);
+    expect(() => setStatus(project, spec.id, "approved")).toThrow();
   });
 });
