@@ -11,6 +11,8 @@ const prompts = vi.hoisted(() => ({
   multiselect: vi.fn(),
 }));
 vi.mock("@clack/prompts", () => prompts);
+const picker = vi.hoisted(() => ({ pickAgents: vi.fn() }));
+vi.mock("./agent-picker.ts", () => picker);
 
 const { init } = await import("./init.ts");
 
@@ -18,7 +20,7 @@ beforeEach(() => {
   vi.stubEnv("HOME", mkdtempSync(join(tmpdir(), "specflow-home-")));
   vi.stubEnv("XDG_CONFIG_HOME", "");
   Object.defineProperty(process.stdin, "isTTY", { value: true, configurable: true });
-  for (const fn of Object.values(prompts)) fn.mockClear();
+  for (const fn of [...Object.values(prompts), picker.pickAgents]) fn.mockClear();
 });
 
 afterEach(() => {
@@ -29,7 +31,7 @@ afterEach(() => {
 describe("interactive init", () => {
   it("asks for the install scope first, with Proyecto as the default", async () => {
     prompts.select.mockResolvedValueOnce("project").mockResolvedValueOnce("es");
-    prompts.multiselect.mockResolvedValueOnce(["claude"]);
+    picker.pickAgents.mockResolvedValueOnce(["claude"]);
     const root = mkdtempSync(join(tmpdir(), "specflow-init-"));
     const result = await init(root, {});
 
@@ -37,14 +39,15 @@ describe("interactive init", () => {
     expect(first).toMatchObject({ message: "Alcance de instalación", initialValue: "project" });
     expect(first.options.map((o: { label: string }) => o.label)).toEqual(["Proyecto", "Global"]);
     expect(prompts.select.mock.invocationCallOrder[0]).toBeLessThan(
-      prompts.multiselect.mock.invocationCallOrder[0] ?? 0,
+      picker.pickAgents.mock.invocationCallOrder[0] ?? 0,
     );
+    expect(picker.pickAgents).toHaveBeenCalledWith({ scope: "project", taken: [] });
     expect(result).toMatchObject({ scope: "project", config: { agents: ["claude"] } });
   });
 
   it("skips the language question for a global install", async () => {
     prompts.select.mockResolvedValueOnce("global");
-    prompts.multiselect.mockResolvedValueOnce(["codex"]);
+    picker.pickAgents.mockResolvedValueOnce(["codex"]);
     const result = await init(mkdtempSync(join(tmpdir(), "specflow-cwd-")), {});
     expect(prompts.select).toHaveBeenCalledTimes(1);
     expect(result).toMatchObject({ scope: "global", config: { agents: ["codex"] } });

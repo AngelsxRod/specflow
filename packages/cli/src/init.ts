@@ -2,7 +2,6 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import * as clack from "@clack/prompts";
 import {
-  AGENT_TABLE,
   type ApplyResult,
   applyActions,
   installFiles,
@@ -28,6 +27,7 @@ import {
   writeConfig,
   writeUserConfig,
 } from "@specflow/core";
+import { pickAgents } from "./agent-picker.ts";
 
 export interface InitOptions {
   agents?: string;
@@ -116,7 +116,7 @@ interface Answers {
   lang?: Lang;
 }
 
-async function ask(options: InitOptions): Promise<Answers> {
+async function ask(root: string, options: InitOptions): Promise<Answers> {
   clack.intro("specflow init");
   const scope =
     options.scope !== undefined
@@ -130,17 +130,9 @@ async function ask(options: InitOptions): Promise<Answers> {
           initialValue: "project",
         });
   if (clack.isCancel(scope)) process.exit(1);
-  const taken = scope === "project" ? loadUserConfig().agents : [];
-  const agents = await clack.multiselect<Agent>({
-    message: "¿Con qué agentes vas a trabajar?",
-    options: AGENT_TABLE.map(({ id: value, label }) => ({
-      value,
-      label,
-      ...(taken.includes(value) ? { disabled: true, hint: "ya instalado en global" } : {}),
-    })),
-    required: false,
-  });
-  if (clack.isCancel(agents)) process.exit(1);
+  const taken = scope === "project" ? loadUserConfig().agents : projectConfigAgents(root);
+  const agents = await pickAgents({ scope, taken });
+  if (!Array.isArray(agents)) process.exit(1);
   if (scope === "global") return { scope, agents };
   const lang = await clack.select<Lang>({
     message: "Idioma de las plantillas",
@@ -172,7 +164,7 @@ function installGlobal(root: string, agents: Agent[]): InstallResult {
 export async function init(root: string, options: InitOptions): Promise<InstallResult> {
   const flagScope = parseScope(options.scope);
   const interactive = !options.yes && options.agents === undefined && process.stdin.isTTY;
-  const answers = interactive ? await ask(options) : {};
+  const answers = interactive ? await ask(root, options) : {};
   const scope = answers.scope ?? flagScope;
   const flagAgents = options.agents !== undefined ? parseAgentList(options.agents) : undefined;
 
