@@ -1,8 +1,38 @@
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { init } from "./init.ts";
+import { dirname, join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { init, sync } from "./init.ts";
+
+let home: string;
+
+beforeEach(() => {
+  home = join(mkdtempSync(join(tmpdir(), "specflow-home-")), "ana");
+  mkdirSync(home);
+  vi.stubEnv("HOME", home);
+  vi.stubEnv("XDG_CONFIG_HOME", "");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+/** Every file under `dir`, relative to it. */
+function tree(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => join(e.parentPath, e.name).slice(dir.length + 1))
+    .sort();
+}
 
 describe("init", () => {
   it("prepares the project for the selected agents and is idempotent", async () => {
@@ -37,5 +67,135 @@ describe("init", () => {
   it("rejects unknown agents", async () => {
     const root = mkdtempSync(join(tmpdir(), "specflow-init-"));
     await expect(init(root, { agents: "copilot", yes: true })).rejects.toThrow(/desconocido/);
+  });
+});
+
+describe("project scope protection", () => {
+  it("refuses the home folder, its parents and symlinks to it without writing", async () => {
+    const link = join(dirname(home), "enlace");
+    symlinkSync(home, link);
+    for (const root of [home, dirname(home), link]) {
+      await expect(init(root, { agents: "claude", yes: true })).rejects.toThrow(
+        /carpeta personal[\s\S]*--scope global/,
+      );
+      expect(() => sync(root, "project")).toThrow(/carpeta personal/);
+    }
+    expect(tree(home)).toEqual([]);
+  });
+
+  it("lists what an earlier accidental install left in the home folder", async () => {
+    writeFileSync(
+      join(home, "specflow.config.json"),
+      JSON.stringify({ agents: ["claude", "cursor"] }),
+    );
+    mkdirSync(join(home, "specs"));
+    mkdirSync(join(home, ".claude/skills/specflow"), { recursive: true });
+    writeFileSync(join(home, ".claude/skills/specflow/SKILL.md"), "");
+    writeFileSync(join(home, ".mcp.json"), "{}");
+    const error = await init(home, { yes: true }).catch((e: Error) => e.message);
+    expect(error).toContain("~/specflow.config.json");
+    expect(error).toContain("~/specs");
+    expect(error).toContain("~/.claude/skills/specflow/");
+    expect(error).toContain("~/.mcp.json (quita solo la parte de specflow)");
+    expect(error).not.toContain(".cursor");
+  });
+});
+
+describe("global scope", () => {
+  it("installs every agent in the user's settings and nothing in the project", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "specflow-cwd-"));
+    writeFileSync(join(home, ".claude.json"), JSON.stringify({ numStartups: 7 }));
+    const result = await init(cwd, {
+      scope: "global",
+      agents: "claude,codex,gemini,cursor",
+      yes: true,
+    });
+    expect(result.scope).toBe("global");
+    expect(readdirSync(cwd)).toEqual([]);
+    const files = tree(home);
+    expect(files).not.toContain("specflow.config.json");
+    expect(files).not.toContain("PROGRESS.md");
+    expect(files.some((f) => f.startsWith("specs"))).toBe(false);
+    expect(files).toEqual(
+      expect.arrayContaining([
+        ".claude.json",
+        ".claude/skills/specflow/SKILL.md",
+        ".claude/commands/specflow/specify.md",
+        ".agents/skills/specflow/SKILL.md",
+        ".codex/AGENTS.md",
+        ".codex/config.toml",
+        ".gemini/commands/specflow/specify.toml",
+        ".gemini/GEMINI.md",
+        ".gemini/settings.json",
+        ".cursor/commands/specflow-specify.md",
+        ".cursor/mcp.json",
+        ".config/specflow/config.json",
+      ]),
+    );
+    expect(files.some((f) => f.startsWith(".cursor/rules"))).toBe(false);
+    expect(JSON.parse(readFileSync(join(home, ".claude.json"), "utf8"))).toMatchObject({
+      numStartups: 7,
+      mcpServers: { specflow: { command: "specflow", args: ["mcp"] } },
+    });
+    expect(JSON.parse(readFileSync(join(home, ".config/specflow/config.json"), "utf8"))).toEqual({
+      agents: ["claude", "codex", "gemini", "cursor"],
+    });
+    expect(result.notes.join("\n")).toMatch(/Cursor guarda las reglas/);
+
+    const again = await init(cwd, { scope: "global", yes: true });
+    expect(again.config.agents).toEqual(["claude", "codex", "gemini", "cursor"]);
+    expect(again.files.every((f) => f.status === "unchanged")).toBe(true);
+  });
+
+  it("sync regenerates the agents saved in the user config", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "specflow-cwd-"));
+    await init(cwd, { scope: "global", agents: "claude", yes: true });
+    rmSync(join(home, ".claude/commands"), { recursive: true });
+    const result = sync(cwd, "global");
+    expect(result.files.filter((f) => f.status === "created")).toHaveLength(6);
+    expect(existsSync(join(home, ".claude/commands/specflow/plan.md"))).toBe(true);
+    expect(existsSync(join(home, ".codex"))).toBe(false);
+  });
+
+  it("works from the home folder", async () => {
+    await init(home, { scope: "global", agents: "codex", yes: true });
+    expect(existsSync(join(home, ".codex/AGENTS.md"))).toBe(true);
+  });
+
+  it("writes nothing when a settings file is broken", async () => {
+    mkdirSync(join(home, ".gemini"));
+    writeFileSync(join(home, ".gemini/settings.json"), "{ roto");
+    await expect(
+      init(home, { scope: "global", agents: "claude,gemini", yes: true }),
+    ).rejects.toThrow(/como JSON/);
+    expect(tree(home)).toEqual([".gemini/settings.json"]);
+  });
+
+  it("rejects unknown scopes", async () => {
+    await expect(init(home, { scope: "todo", yes: true })).rejects.toThrow(/Alcance desconocido/);
+  });
+});
+
+describe("one scope per agent", () => {
+  it("refuses a project install of an agent that is installed globally", async () => {
+    const project = mkdtempSync(join(tmpdir(), "specflow-init-"));
+    await init(project, { scope: "global", agents: "claude", yes: true });
+    await expect(init(project, { agents: "claude,codex", yes: true })).rejects.toThrow(
+      /claude ya está instalado con alcance global/,
+    );
+    expect(readdirSync(project)).toEqual([]);
+    await expect(init(project, { agents: "codex", yes: true })).resolves.toMatchObject({
+      config: { agents: ["codex"] },
+    });
+  });
+
+  it("refuses a global install of an agent the current project already has", async () => {
+    const project = mkdtempSync(join(tmpdir(), "specflow-init-"));
+    await init(project, { agents: "gemini", yes: true });
+    await expect(init(project, { scope: "global", agents: "gemini", yes: true })).rejects.toThrow(
+      /ya tiene gemini con alcance proyecto/,
+    );
+    expect(existsSync(join(home, ".gemini"))).toBe(false);
+    expect(existsSync(join(home, ".config/specflow/config.json"))).toBe(false);
   });
 });

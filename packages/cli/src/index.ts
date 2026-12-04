@@ -10,6 +10,7 @@ import {
   loadProject,
   markCriterion,
   nextStep,
+  SCOPES,
   SPEC_STATUSES,
   type SpecStatus,
   scaffold,
@@ -19,7 +20,7 @@ import {
 import { startStdioServer, summarize } from "@specflow/mcp";
 import { Command, Option } from "commander";
 import pkg from "../package.json" with { type: "json" };
-import { init, syncAgents } from "./init.ts";
+import { type InstallResult, init, parseScope, sync } from "./init.ts";
 import { issuesText, printJson, specsTable } from "./output.ts";
 
 const program = new Command()
@@ -32,6 +33,19 @@ const program = new Command()
 const root = () => resolve(program.opts<{ cwd: string }>().cwd);
 const json = () => Boolean(program.opts<{ json?: boolean }>().json);
 const project = () => loadProject(root());
+
+const scopeOption = () =>
+  new Option("-s, --scope <alcance>", "proyecto o configuración de usuario de cada agente").choices(
+    SCOPES,
+  );
+
+/** Human output of `init` and `sync`: changed files and warnings. */
+function installText(result: Omit<InstallResult, "config">): string[] {
+  return [
+    ...result.files.map((f) => `  ${f.status.padEnd(9)} ${f.path}`),
+    ...result.notes.map((n) => `Aviso: ${n}`),
+  ];
+}
 
 /** Prints `value` as JSON or `text()` for humans. */
 function out(value: unknown, text: () => string): void {
@@ -47,13 +61,14 @@ program
   .option("-a, --agents <lista>", "claude,codex,gemini,cursor")
   .option("-l, --lang <lang>", "idioma de las plantillas (es|en)")
   .option("--specs-dir <dir>", "carpeta de las specs (por defecto specs)")
+  .addOption(scopeOption())
   .option("-y, --yes", "no preguntar")
   .action(async (options) => {
     const result = await init(root(), options);
     out(result, () =>
       [
-        `Configuración guardada (agentes: ${result.config.agents.join(", ") || "ninguno"}).`,
-        ...result.files.map((f) => `  ${f.status.padEnd(9)} ${f.path}`),
+        `Configuración guardada (alcance: ${result.scope === "global" ? "global" : "proyecto"}, agentes: ${result.config.agents.join(", ") || "ninguno"}).`,
+        ...installText(result),
       ].join("\n"),
     );
   });
@@ -61,13 +76,10 @@ program
 program
   .command("sync")
   .description("regenera los archivos de los agentes configurados (tras actualizar specflow)")
-  .action(() => {
-    const files = syncAgents(root(), project().config.agents);
-    out(
-      files,
-      () =>
-        files.map((f) => `  ${f.status.padEnd(9)} ${f.path}`).join("\n") || "Nada que sincronizar.",
-    );
+  .addOption(scopeOption().default("project"))
+  .action((options) => {
+    const result = sync(root(), parseScope(options.scope));
+    out(result, () => installText(result).join("\n") || "Nada que sincronizar.");
   });
 
 program
