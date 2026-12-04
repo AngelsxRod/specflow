@@ -1,4 +1,4 @@
-import type { Workflow } from "@specflow/core";
+import type { Scope, Workflow } from "@specflow/core";
 
 /** Placeholder used in workflow bodies for the text the user typed after the command. */
 export const ARGS = "$ARGUMENTS";
@@ -8,10 +8,14 @@ export function withArgs(body: string, replacement: string): string {
 }
 
 /** Always-on instructions for agents that read a context file (AGENTS.md, GEMINI.md, rules). */
-export function agentGuide(): string {
+export function agentGuide(scope: Scope = "project"): string {
+  const intro =
+    scope === "project"
+      ? "Este proyecto trabaja con specs: ningún cambio de comportamiento se implementa sin una spec aprobada."
+      : "En los proyectos que tengan `specflow.config.json` se trabaja con specs: ningún cambio de comportamiento se implementa sin una spec aprobada. En los demás, ignora esta sección.";
   return `## Spec-Driven Development (specflow)
 
-Este proyecto trabaja con specs: ningún cambio de comportamiento se implementa sin una spec aprobada.
+${intro}
 
 - Specs en la carpeta configurada en \`specflow.config.json\` (por defecto \`specs/<id>-<slug>/\`): \`spec.md\` (qué y por qué), \`plan.md\` (cómo) y \`tasks.md\` (una casilla por commit). \`PROGRESS.md\` es el índice.
 - Estados: \`draft\` → \`approved\` (lo decide el usuario) → \`in-progress\` → \`done\`.

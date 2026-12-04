@@ -1,4 +1,4 @@
-import type { Agent, Workflow } from "@specflow/core";
+import type { Agent, Scope, Workflow } from "@specflow/core";
 import { agentGuide, skillMarkdown, withArgs } from "./content.ts";
 import { type FileAction, MCP_SERVER } from "./types.ts";
 
@@ -33,8 +33,16 @@ command = "${MCP_SERVER.command}"
 args = [${MCP_SERVER.args.map((a) => JSON.stringify(a)).join(", ")}]
 `;
 
-/** Files `specflow init` writes into a project for each agent. */
-export function projectFiles(agent: Agent, workflows: Workflow[]): FileAction[] {
+/**
+ * Files `specflow init` writes for each agent. Paths are relative to the project root
+ * (`project`) or to the user's home folder (`global`).
+ */
+export function projectFiles(
+  agent: Agent,
+  workflows: Workflow[],
+  scope: Scope = "project",
+): FileAction[] {
+  const global = scope === "global";
   switch (agent) {
     case "claude":
       return [
@@ -44,12 +52,16 @@ export function projectFiles(agent: Agent, workflows: Workflow[]): FileAction[] 
           path: `.claude/commands/specflow/${w.name}.md`,
           content: commandMarkdown(w),
         })),
-        { kind: "json-mcp", path: ".mcp.json", server: MCP_SERVER },
+        { kind: "json-mcp", path: global ? ".claude.json" : ".mcp.json", server: MCP_SERVER },
       ];
     case "codex":
       return [
         ...skillFiles(".agents/skills/specflow", workflows),
-        { kind: "block", path: "AGENTS.md", content: agentGuide() },
+        {
+          kind: "block",
+          path: global ? ".codex/AGENTS.md" : "AGENTS.md",
+          content: agentGuide(scope),
+        },
         {
           kind: "toml-table",
           path: ".codex/config.toml",
@@ -64,16 +76,25 @@ export function projectFiles(agent: Agent, workflows: Workflow[]): FileAction[] 
           path: `.gemini/commands/specflow/${w.name}.toml`,
           content: geminiToml(w),
         })),
-        { kind: "block", path: "GEMINI.md", content: agentGuide() },
+        {
+          kind: "block",
+          path: global ? ".gemini/GEMINI.md" : "GEMINI.md",
+          content: agentGuide(scope),
+        },
         { kind: "json-mcp", path: ".gemini/settings.json", server: MCP_SERVER },
       ];
     case "cursor":
       return [
-        {
-          kind: "write",
-          path: ".cursor/rules/specflow.mdc",
-          content: `---\ndescription: Flujo Spec-Driven Development con specflow\nalwaysApply: true\n---\n\n${agentGuide()}\n`,
-        },
+        // Cursor keeps user rules in its cloud settings, not in a file.
+        ...(global
+          ? []
+          : [
+              {
+                kind: "write",
+                path: ".cursor/rules/specflow.mdc",
+                content: `---\ndescription: Flujo Spec-Driven Development con specflow\nalwaysApply: true\n---\n\n${agentGuide()}\n`,
+              } satisfies FileAction,
+            ]),
         ...workflows.map<FileAction>((w) => ({
           kind: "write",
           path: `.cursor/commands/specflow-${w.name}.md`,
@@ -82,9 +103,20 @@ export function projectFiles(agent: Agent, workflows: Workflow[]): FileAction[] 
         {
           kind: "json-mcp",
           path: ".cursor/mcp.json",
-          // biome-ignore lint/suspicious/noTemplateCurlyInString: Cursor expands ${workspaceFolder}.
-          server: { ...MCP_SERVER, args: [...MCP_SERVER.args, "--root", "${workspaceFolder}"] },
+          server: global
+            ? MCP_SERVER
+            : // biome-ignore lint/suspicious/noTemplateCurlyInString: Cursor expands ${workspaceFolder}.
+              { ...MCP_SERVER, args: [...MCP_SERVER.args, "--root", "${workspaceFolder}"] },
         },
       ];
   }
+}
+
+/** Warnings to show after installing `agent` with `scope` (things specflow cannot do for you). */
+export function scopeNotes(agent: Agent, scope: Scope): string[] {
+  if (scope !== "global" || agent !== "cursor") return [];
+  return [
+    "Cursor guarda las reglas de usuario en su configuración (Settings → Rules), no en un archivo: pega ahí la guía de specflow si quieres que se aplique siempre.",
+    "El MCP global de Cursor (~/.cursor/mcp.json) tiene fallos reportados; si no aparece, instala specflow en el proyecto con --scope project.",
+  ];
 }

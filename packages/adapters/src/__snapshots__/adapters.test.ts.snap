@@ -83,3 +83,61 @@ exports[`projectFiles > generates stable files for gemini 1`] = `
   "json-mcp .gemini/settings.json",
 ]
 `;
+
+exports[`projectFiles > generates stable global files for claude 1`] = `
+[
+  "write .claude/skills/specflow/SKILL.md",
+  "write .claude/skills/specflow/workflows/specify.md",
+  "write .claude/skills/specflow/workflows/plan.md",
+  "write .claude/skills/specflow/workflows/tasks.md",
+  "write .claude/skills/specflow/workflows/implement.md",
+  "write .claude/skills/specflow/workflows/verify.md",
+  "write .claude/skills/specflow/workflows/status.md",
+  "write .claude/commands/specflow/specify.md",
+  "write .claude/commands/specflow/plan.md",
+  "write .claude/commands/specflow/tasks.md",
+  "write .claude/commands/specflow/implement.md",
+  "write .claude/commands/specflow/verify.md",
+  "write .claude/commands/specflow/status.md",
+  "json-mcp .claude.json",
+]
+`;
+
+exports[`projectFiles > generates stable global files for codex 1`] = `
+[
+  "write .agents/skills/specflow/SKILL.md",
+  "write .agents/skills/specflow/workflows/specify.md",
+  "write .agents/skills/specflow/workflows/plan.md",
+  "write .agents/skills/specflow/workflows/tasks.md",
+  "write .agents/skills/specflow/workflows/implement.md",
+  "write .agents/skills/specflow/workflows/verify.md",
+  "write .agents/skills/specflow/workflows/status.md",
+  "block .codex/AGENTS.md",
+  "toml-table .codex/config.toml",
+]
+`;
+
+exports[`projectFiles > generates stable global files for cursor 1`] = `
+[
+  "write .cursor/commands/specflow-specify.md",
+  "write .cursor/commands/specflow-plan.md",
+  "write .cursor/commands/specflow-tasks.md",
+  "write .cursor/commands/specflow-implement.md",
+  "write .cursor/commands/specflow-verify.md",
+  "write .cursor/commands/specflow-status.md",
+  "json-mcp .cursor/mcp.json",
+]
+`;
+
+exports[`projectFiles > generates stable global files for gemini 1`] = `
+[
+  "write .gemini/commands/specflow/specify.toml",
+  "write .gemini/commands/specflow/plan.toml",
+  "write .gemini/commands/specflow/tasks.toml",
+  "write .gemini/commands/specflow/implement.toml",
+  "write .gemini/commands/specflow/verify.toml",
+  "write .gemini/commands/specflow/status.toml",
+  "block .gemini/GEMINI.md",
+  "json-mcp .gemini/settings.json",
+]
+`;

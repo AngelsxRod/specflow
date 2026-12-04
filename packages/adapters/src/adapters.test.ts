@@ -1,9 +1,9 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AGENTS, loadWorkflows } from "@specflow/core";
 import { describe, expect, it } from "vitest";
-import { projectFiles } from "./agents.ts";
+import { projectFiles, scopeNotes } from "./agents.ts";
 import { applyActions } from "./apply.ts";
 import { pluginFiles } from "./plugins.ts";
 
@@ -13,6 +13,27 @@ describe("projectFiles", () => {
   it.each(AGENTS)("generates stable files for %s", (agent) => {
     const files = projectFiles(agent, workflows);
     expect(files.map((f) => `${f.kind} ${f.path}`)).toMatchSnapshot();
+  });
+
+  it.each(AGENTS)("generates stable global files for %s", (agent) => {
+    const files = projectFiles(agent, workflows, "global");
+    expect(files.map((f) => `${f.kind} ${f.path}`)).toMatchSnapshot();
+  });
+
+  it("writes a global guide that only applies to specflow projects", () => {
+    const guide = projectFiles("codex", workflows, "global").find((f) => f.kind === "block");
+    expect(guide?.path).toBe(".codex/AGENTS.md");
+    expect(guide?.kind === "block" && guide.content).toContain("En los proyectos que tengan");
+    const cursorMcp = projectFiles("cursor", workflows, "global").find(
+      (f) => f.kind === "json-mcp",
+    );
+    expect(cursorMcp?.kind === "json-mcp" && cursorMcp.server.args).toEqual(["mcp"]);
+  });
+
+  it("warns about what Cursor cannot install globally", () => {
+    expect(scopeNotes("cursor", "global")).toHaveLength(2);
+    expect(scopeNotes("cursor", "project")).toEqual([]);
+    expect(scopeNotes("claude", "global")).toEqual([]);
   });
 
   it("translates the arguments placeholder for each agent", () => {
@@ -45,6 +66,28 @@ describe("applyActions", () => {
     expect(readFileSync(join(root, ".codex/config.toml"), "utf8")).toContain(
       "[mcp_servers.specflow]",
     );
+  });
+
+  it("keeps the rest of the user's settings when installing globally", () => {
+    const home = mkdtempSync(join(tmpdir(), "specflow-home-"));
+    writeFileSync(join(home, ".claude.json"), JSON.stringify({ numStartups: 3, projects: {} }));
+    const actions = projectFiles("claude", workflows, "global");
+    applyActions(home, actions);
+    const settings = JSON.parse(readFileSync(join(home, ".claude.json"), "utf8"));
+    expect(settings).toMatchObject({ numStartups: 3, projects: {} });
+    expect(settings.mcpServers.specflow).toEqual({ command: "specflow", args: ["mcp"] });
+    expect(applyActions(home, actions).every((r) => r.status === "unchanged")).toBe(true);
+  });
+
+  it("writes nothing when a settings file is not valid JSON", () => {
+    const root = mkdtempSync(join(tmpdir(), "specflow-adapters-"));
+    mkdirSync(join(root, ".gemini"));
+    writeFileSync(join(root, ".gemini/settings.json"), "{ roto");
+    expect(() => applyActions(root, projectFiles("gemini", workflows))).toThrow(
+      /No se pudo leer .gemini\/settings.json como JSON/,
+    );
+    expect(existsSync(join(root, ".gemini/commands"))).toBe(false);
+    expect(existsSync(join(root, "GEMINI.md"))).toBe(false);
   });
 
   it("refuses to write outside the project", () => {

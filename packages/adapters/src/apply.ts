@@ -16,6 +16,15 @@ function upsertBlock(current: string, content: string): string {
   return current.trim() ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`;
 }
 
+function parseJson(path: string, text: string | undefined): Record<string, unknown> {
+  if (!text?.trim()) return {};
+  try {
+    const value = JSON.parse(text);
+    if (value && typeof value === "object" && !Array.isArray(value)) return value;
+  } catch {}
+  throw new Error(`No se pudo leer ${path} como JSON; corrígelo y vuelve a intentarlo.`);
+}
+
 export function renderAction(action: FileAction, current: string | undefined): string {
   switch (action.kind) {
     case "write":
@@ -23,8 +32,8 @@ export function renderAction(action: FileAction, current: string | undefined): s
     case "block":
       return upsertBlock(current ?? "", action.content);
     case "json-mcp": {
-      const json = current?.trim() ? JSON.parse(current) : {};
-      json.mcpServers = { ...(json.mcpServers ?? {}), specflow: action.server };
+      const json = parseJson(action.path, current);
+      json.mcpServers = { ...((json.mcpServers as object) ?? {}), specflow: action.server };
       return `${JSON.stringify(json, null, 2)}\n`;
     }
     case "toml-table": {
@@ -35,12 +44,17 @@ export function renderAction(action: FileAction, current: string | undefined): s
   }
 }
 
-/** Writes the actions under `root`, never outside it. Idempotent. */
+/**
+ * Writes the actions under `root`, never outside it. Idempotent. Every file is rendered before
+ * anything is written, so an unreadable settings file aborts the whole run.
+ */
 export function applyActions(root: string, actions: FileAction[]): ApplyResult[] {
-  return actions.map((action) => {
+  const planned = actions.map((action) => {
     const target = safeJoin(root, action.path);
     const current = existsSync(target) ? readFileSync(target, "utf8") : undefined;
-    const next = renderAction(action, current);
+    return { action, target, current, next: renderAction(action, current) };
+  });
+  return planned.map(({ action, target, current, next }) => {
     if (next === current) return { path: action.path, status: "unchanged" };
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, next);
