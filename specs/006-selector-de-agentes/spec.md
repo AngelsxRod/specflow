@@ -1,7 +1,7 @@
 ---
 id: '006'
 title: Selector de agentes y soporte de OpenCode
-status: draft
+status: approved
 phase: 2
 created: '2026-12-04'
 ---
@@ -14,11 +14,13 @@ El selector de `specflow init` es un multiselect plano con cuatro agentes (claud
 ## Resultado esperado
 
 - `specflow init` interactivo muestra, después de la pregunta de alcance (spec 005), un multiselect con búsqueda:
-  - Grupo **Universal (`.agents/skills`)**: siempre incluido; lista los agentes que leen esa carpeta.
+  - Grupo **Universal (`.agents/skills`)**: siempre incluido; lista solo los agentes que specflow configura y que leen esa carpeta (Codex, OpenCode, Cursor, Gemini CLI, según confirme el plan). Marcar uno instala todo lo de ese agente: el skill (una sola copia en `.agents/skills`), sus comandos, su guía y su MCP.
   - Grupo **Agentes adicionales**: se eligen uno a uno; cada opción muestra su ruta, por ejemplo `Claude Code (.claude/skills)`.
+  - Opción **Otro agente (manual)**: para agentes que specflow no configura (Amp, Windsurf…). Instala el skill en `.agents/skills` (o `~/.agents/skills` en global) y muestra cómo registrar a mano el MCP `specflow mcp`.
   - Atajos: ↑↓ mover, espacio seleccionar, ctrl+a seleccionar todo, enter confirmar; escribir filtra la lista.
   - Al confirmar, un resumen «Seleccionados: …».
 - Las rutas mostradas dependen del alcance: en global se muestran las de usuario (`~/.claude/skills`…).
+- **Sin skills duplicados**: los agentes universales reciben el skill solo en `.agents/skills`; no se escribe además en su carpeta propia (`.opencode/skills`, `.gemini/skills`).
 - **OpenCode** se suma a claude, codex, gemini y cursor: skill, comandos `/specflow-*` y MCP en `opencode.json` (proyecto) o `~/.config/opencode/` (global).
 - Cada agente se describe con **una entrada en una tabla** (nombre, etiqueta, grupo, rutas por alcance, formato de comandos, guía y MCP); `projectFiles`, el selector, `--agents`, la validación del esquema y la documentación se derivan de esa tabla.
 - `--agents a,b,c` sigue funcionando sin menú; acepta `opencode`.
@@ -32,11 +34,13 @@ El selector de `specflow init` es un multiselect plano con cuatro agentes (claud
 - [ ] **CA-5** Con `--scope global`, OpenCode escribe en `~/.config/opencode/` (test con `HOME` temporal).
 - [ ] **CA-6** Añadir un agente de prueba a la tabla basta para que aparezca en el selector, en `--agents`, en el esquema de la config y en `projectFiles` (test que lo comprueba).
 - [ ] **CA-7** `--agents a,b,c` no abre el menú; los snapshots de los agentes actuales no cambian salvo lo que la spec pide.
-- [ ] **CA-8** La documentación de referencia lista OpenCode, el selector y la tabla de rutas por agente y alcance.
+- [ ] **CA-8** La documentación de referencia lista OpenCode, el selector, la opción «Otro agente» y la tabla de rutas por agente y alcance.
+- [ ] **CA-9** Elegir «Otro agente (manual)» escribe solo el skill en `.agents/skills` (o `~/.agents/skills` en global) e imprime las instrucciones para registrar `specflow mcp` a mano.
+- [ ] **CA-10** Con varios agentes universales seleccionados existe una sola copia del skill en `.agents/skills` y ninguna en `.opencode/skills` ni `.gemini/skills`.
 
 ## Fuera de alcance
 
-- Agentes distintos de OpenCode (Amp, Windsurf, Copilot…), salvo mostrarlos en el grupo Universal si se decide así (ver preguntas).
+- Configuración automática de agentes distintos de OpenCode (Amp, Windsurf, Copilot…): se cubren con la opción manual «Otro agente».
 - Plugins del repo (`plugins/`, `.claude-plugin/`) para OpenCode.
 - Cambios en el alcance de instalación (spec 005).
 
@@ -66,7 +70,7 @@ El selector de `specflow init` es un multiselect plano con cuatro agentes (claud
 
 ## Preguntas abiertas
 
-- [ ] ¿El grupo Universal muestra solo los agentes que specflow configura (Codex, OpenCode, Cursor, Gemini CLI) o también otros que leen la carpeta aunque specflow no les escriba comandos ni MCP (Amp…)?
-- [ ] Elegir un agente universal, ¿instala además sus comandos, guía y MCP, o el grupo Universal solo pone el skill en `.agents/skills` y los extras van aparte?
-- [ ] Si un agente lee `.agents/skills` **y** su carpeta propia (OpenCode `.opencode/skills`, Gemini `.gemini/skills`), ¿escribimos solo en `.agents/skills` para no duplicar el skill?
-- [ ] ¿Se acepta un prompt propio sobre `@clack/core` (sin dependencia nueva) como alternativa preferida, o prefieres probar primero otra librería?
+- [x] ¿Qué agentes muestra el grupo Universal? Solo los que specflow configura; el resto se cubre con «Otro agente (manual)», que instala el skill y explica cómo registrar el MCP.
+- [x] ¿Marcar un agente universal instala solo el skill? No: instala todo lo del agente (skill, comandos, guía y MCP).
+- [x] ¿Dónde va el skill de los agentes que leen `.agents/skills` y su carpeta propia? Solo en `.agents/skills`, sin duplicar.
+- [x] ¿Librería del selector? Un prompt propio sobre `@clack/core`.

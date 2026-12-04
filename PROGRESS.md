@@ -23,7 +23,7 @@ Llevar specflow de la versión inicial (CLI, MCP y plugins funcionando en local)
 | [003](specs/003-adoptar-en-el-master/spec.md) | Adoptar specflow en el-master-app | 2 | — | Borrador | 0/4 | — |
 | [004](specs/004-distribuir-sin-npm/spec.md) | Distribuir specflow sin npm | 1 | — | Hecha | 6/6 | 7/7 |
 | [005](specs/005-alcance-de-instalacion/spec.md) | Alcance de instalación: proyecto o global | 2 | — | Aprobada | 0/9 | — |
-| [006](specs/006-selector-de-agentes/spec.md) | Selector de agentes y soporte de OpenCode | 2 | — | Borrador | 0/8 | — |
+| [006](specs/006-selector-de-agentes/spec.md) | Selector de agentes y soporte de OpenCode | 2 | — | Aprobada | 0/10 | — |
 <!-- specflow:status:end -->
 
 ## Notas para la siguiente sesión
