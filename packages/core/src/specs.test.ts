@@ -99,7 +99,7 @@ describe("specs", () => {
     const file = syncProgress(project);
     const text = readFileSync(file, "utf8");
     expect(text).toContain(
-      "| [001](specs/001-uno/spec.md) | Primera | — | — | Borrador | 0/1 | — |",
+      "| [001](specs/001-uno/spec.md) | Primera | —    | —      | Borrador | 0/1       | —      |",
     );
     syncProgress(project);
     expect(readFileSync(file, "utf8").match(/specflow:status:start/g)).toHaveLength(1);
