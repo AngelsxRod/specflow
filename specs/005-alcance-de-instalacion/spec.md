@@ -1,7 +1,7 @@
 ---
 id: '005'
 title: 'Alcance de instalación: proyecto o global'
-status: approved
+status: in-progress
 phase: 2
 created: '2026-12-04'
 ---
