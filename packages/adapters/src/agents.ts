@@ -28,6 +28,13 @@ function skillFiles(base: string, workflows: Workflow[]): FileAction[] {
   ];
 }
 
+/** Every agent of the `universal` group reads the skill from this shared folder. */
+const UNIVERSAL_SKILL = ".agents/skills/specflow";
+
+function opencodeCommand(w: Workflow): string {
+  return `---\ndescription: ${JSON.stringify(w.description)}\n---\n\n${w.body}\n`;
+}
+
 const codexToml = `[mcp_servers.specflow]
 command = "${MCP_SERVER.command}"
 args = [${MCP_SERVER.args.map((a) => JSON.stringify(a)).join(", ")}]
@@ -60,7 +67,7 @@ export const AGENT_TABLE: AgentDef[] = [
     group: "universal",
     location: { project: ".agents/skills", global: "~/.agents/skills" },
     files: (workflows, scope) => [
-      ...skillFiles(".agents/skills/specflow", workflows),
+      ...skillFiles(UNIVERSAL_SKILL, workflows),
       {
         kind: "block",
         path: scope === "global" ? ".codex/AGENTS.md" : "AGENTS.md",
@@ -75,11 +82,40 @@ export const AGENT_TABLE: AgentDef[] = [
     ],
   },
   {
+    id: "opencode",
+    label: "OpenCode",
+    group: "universal",
+    location: { project: ".agents/skills", global: "~/.agents/skills" },
+    files: (workflows, scope) => {
+      const dir = scope === "global" ? ".config/opencode" : ".opencode";
+      return [
+        ...skillFiles(UNIVERSAL_SKILL, workflows),
+        ...workflows.map<FileAction>((w) => ({
+          kind: "write",
+          path: `${dir}/commands/specflow-${w.name}.md`,
+          content: opencodeCommand(w),
+        })),
+        {
+          kind: "block",
+          path: scope === "global" ? ".config/opencode/AGENTS.md" : "AGENTS.md",
+          content: agentGuide(scope),
+        },
+        {
+          kind: "json-set",
+          path: scope === "global" ? ".config/opencode/opencode.json" : "opencode.json",
+          keys: ["mcp", "servers", "specflow"],
+          value: { type: "local", command: [MCP_SERVER.command, ...MCP_SERVER.args] },
+        },
+      ];
+    },
+  },
+  {
     id: "gemini",
     label: "Gemini CLI",
     group: "universal",
     location: { project: ".agents/skills", global: "~/.agents/skills" },
     files: (workflows, scope) => [
+      ...skillFiles(UNIVERSAL_SKILL, workflows),
       ...workflows.map<FileAction>((w) => ({
         kind: "write",
         path: `.gemini/commands/specflow/${w.name}.toml`,
@@ -184,4 +220,25 @@ export function projectFiles(
 /** Warnings to show after installing `agent` with `scope`. */
 export function scopeNotes(agent: Agent, scope: Scope, table: AgentDef[] = AGENT_TABLE): string[] {
   return findAgent(agent, table).notes?.(scope) ?? [];
+}
+
+/**
+ * Files for several agents at once. Universal agents share the skill and some share a guide file
+ * (`AGENTS.md`), so repeated actions are written once.
+ */
+export function installFiles(
+  agents: Agent[],
+  workflows: Workflow[],
+  scope: Scope = "project",
+  table: AgentDef[] = AGENT_TABLE,
+): FileAction[] {
+  const byPath = new Map<string, FileAction>();
+  for (const action of agents.flatMap((a) => projectFiles(a, workflows, scope, table))) {
+    const seen = byPath.get(action.path);
+    if (!seen) byPath.set(action.path, action);
+    else if (JSON.stringify(seen) !== JSON.stringify(action)) {
+      throw new Error(`Dos agentes escriben ${action.path} con contenido distinto.`);
+    }
+  }
+  return [...byPath.values()];
 }

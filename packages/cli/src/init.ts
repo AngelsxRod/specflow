@@ -5,6 +5,7 @@ import {
   AGENT_TABLE,
   type ApplyResult,
   applyActions,
+  installFiles,
   parseAgentList,
   projectFiles,
   scopeNotes,
@@ -155,11 +156,7 @@ async function ask(options: InitOptions): Promise<Answers> {
 
 /** Regenerates the agent files of `agents` under `base` (the project root or the home folder). */
 export function syncAgents(base: string, agents: Agent[], scope: Scope = "project") {
-  const workflows = loadWorkflows();
-  return applyActions(
-    base,
-    agents.flatMap((agent) => projectFiles(agent, workflows, scope)),
-  );
+  return applyActions(base, installFiles(agents, loadWorkflows(), scope));
 }
 
 const notesFor = (agents: Agent[], scope: Scope) =>

@@ -199,3 +199,59 @@ describe("one scope per agent", () => {
     expect(existsSync(join(home, ".config/specflow/config.json"))).toBe(false);
   });
 });
+
+describe("OpenCode", () => {
+  it("installs the shared skill, commands, guide and MCP in the project", async () => {
+    const root = mkdtempSync(join(tmpdir(), "specflow-init-"));
+    writeFileSync(join(root, "opencode.json"), JSON.stringify({ model: "x" }));
+    const first = await init(root, { agents: "opencode", yes: true });
+    const files = tree(root);
+    expect(files).toEqual(
+      expect.arrayContaining([
+        ".agents/skills/specflow/SKILL.md",
+        ".opencode/commands/specflow-specify.md",
+        "AGENTS.md",
+        "opencode.json",
+      ]),
+    );
+    expect(files.some((f) => f.startsWith(".opencode/skills"))).toBe(false);
+    expect(readFileSync(join(root, ".opencode/commands/specflow-plan.md"), "utf8")).toMatch(
+      /^---\ndescription: .+\n---\n\n# Planificar/,
+    );
+    expect(JSON.parse(readFileSync(join(root, "opencode.json"), "utf8"))).toEqual({
+      model: "x",
+      mcp: { servers: { specflow: { type: "local", command: ["specflow", "mcp"] } } },
+    });
+    expect(first.files.find((f) => f.path === "opencode.json")?.status).toBe("updated");
+
+    const second = await init(root, { yes: true });
+    expect(second.files.every((f) => f.status === "unchanged")).toBe(true);
+  });
+
+  it("installs in ~/.config/opencode with the global scope", async () => {
+    await init(mkdtempSync(join(tmpdir(), "specflow-cwd-")), {
+      scope: "global",
+      agents: "opencode",
+      yes: true,
+    });
+    expect(tree(home)).toEqual(
+      expect.arrayContaining([
+        ".agents/skills/specflow/SKILL.md",
+        ".config/opencode/commands/specflow-specify.md",
+        ".config/opencode/AGENTS.md",
+        ".config/opencode/opencode.json",
+        ".config/specflow/config.json",
+      ]),
+    );
+  });
+
+  it("shares one copy of the skill between universal agents", async () => {
+    const root = mkdtempSync(join(tmpdir(), "specflow-init-"));
+    const result = await init(root, { agents: "codex,opencode,gemini", yes: true });
+    const skill = result.files.filter((f) => f.path === ".agents/skills/specflow/SKILL.md");
+    expect(skill).toHaveLength(1);
+    expect(tree(root).filter((f) => f.endsWith("SKILL.md"))).toEqual([
+      ".agents/skills/specflow/SKILL.md",
+    ]);
+  });
+});

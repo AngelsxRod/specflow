@@ -7,6 +7,7 @@ import {
   AGENT_TABLE,
   type AgentDef,
   agentIds,
+  installFiles,
   parseAgentList,
   projectFiles,
   scopeNotes,
@@ -116,9 +117,51 @@ describe("applyActions", () => {
     expect(existsSync(join(root, "GEMINI.md"))).toBe(false);
   });
 
+  it("sets nested JSON keys and keeps the rest of opencode.json", () => {
+    const root = mkdtempSync(join(tmpdir(), "specflow-adapters-"));
+    writeFileSync(
+      join(root, "opencode.json"),
+      JSON.stringify({ theme: "x", mcp: { servers: { otro: { type: "local", command: ["o"] } } } }),
+    );
+    const actions = projectFiles("opencode", workflows);
+    expect(applyActions(root, actions).find((r) => r.path === "opencode.json")?.status).toBe(
+      "updated",
+    );
+    const config = JSON.parse(readFileSync(join(root, "opencode.json"), "utf8"));
+    expect(config.theme).toBe("x");
+    expect(Object.keys(config.mcp.servers)).toEqual(["otro", "specflow"]);
+    expect(config.mcp.servers.specflow).toEqual({ type: "local", command: ["specflow", "mcp"] });
+    expect(applyActions(root, actions).every((r) => r.status === "unchanged")).toBe(true);
+  });
+
   it("refuses to write outside the project", () => {
     const root = mkdtempSync(join(tmpdir(), "specflow-adapters-"));
     expect(() => applyActions(root, [{ kind: "write", path: "../x", content: "" }])).toThrow();
+  });
+});
+
+describe("installFiles", () => {
+  it("writes the universal skill once and nothing in the agents' own skill folders", () => {
+    const files = installFiles(["codex", "opencode", "gemini"], workflows);
+    const paths = files.map((f) => f.path);
+    expect(paths.filter((p) => p === ".agents/skills/specflow/SKILL.md")).toHaveLength(1);
+    expect(paths.filter((p) => p === "AGENTS.md")).toHaveLength(1);
+    expect(
+      paths.some((p) => p.startsWith(".opencode/skills") || p.startsWith(".gemini/skills")),
+    ).toBe(false);
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it("fails when two agents would write different content to the same file", () => {
+    const clash = (id: string, content: string): AgentDef => ({
+      id,
+      label: id,
+      group: "additional",
+      location: { project: "x", global: "x" },
+      files: () => [{ kind: "write", path: "x.md", content }],
+    });
+    const table = [clash("a", "uno"), clash("b", "dos")];
+    expect(() => installFiles(["a", "b"], workflows, "project", table)).toThrow(/x.md/);
   });
 });
 

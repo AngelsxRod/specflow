@@ -5,6 +5,8 @@ export type FileAction =
   | { kind: "block"; path: string; content: string }
   /** Add `mcpServers.specflow` to a JSON settings file, keeping everything else. */
   | { kind: "json-mcp"; path: string; server: McpServer }
+  /** Set a nested key (`["mcp", "servers", "specflow"]`) in a JSON file, keeping everything else. */
+  | { kind: "json-set"; path: string; keys: string[]; value: unknown }
   /** Append a TOML table if it is not there yet. */
   | { kind: "toml-table"; path: string; table: string; content: string };
 

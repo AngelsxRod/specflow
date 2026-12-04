@@ -36,6 +36,17 @@ export function renderAction(action: FileAction, current: string | undefined): s
       json.mcpServers = { ...((json.mcpServers as object) ?? {}), specflow: action.server };
       return `${JSON.stringify(json, null, 2)}\n`;
     }
+    case "json-set": {
+      const json = parseJson(action.path, current);
+      let node: Record<string, unknown> = json;
+      for (const key of action.keys.slice(0, -1)) {
+        const child = node[key];
+        node[key] = child && typeof child === "object" && !Array.isArray(child) ? { ...child } : {};
+        node = node[key] as Record<string, unknown>;
+      }
+      node[action.keys.at(-1) as string] = action.value;
+      return `${JSON.stringify(json, null, 2)}\n`;
+    }
     case "toml-table": {
       const text = current ?? "";
       if (text.includes(`[${action.table}]`)) return text;
