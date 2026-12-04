@@ -1,7 +1,7 @@
 ---
 id: 008
 title: Bloques y tablas compatibles con Prettier
-status: in-progress
+status: done
 phase: 2
 ticket: el-master
 created: '2026-12-04'
@@ -18,9 +18,9 @@ Los bloques y tablas que specflow escribe dentro de archivos del usuario quedan 
 
 ## Criterios de aceptación
 
-- [ ] **CA-1** El bloque de `AGENTS.md`/`GEMINI.md` sobrevive a `prettier --write` sin cambios y `specflow sync` sigue dejando todo `unchanged` (prueba con Prettier).
-- [ ] **CA-2** La tabla de `PROGRESS.md` sobrevive a `prettier --write` sin cambios y `specflow progress` no modifica el archivo (prueba con Prettier).
-- [ ] **CA-3** Los proyectos con el bloque antiguo se actualizan al formato nuevo en el siguiente `sync`/`progress`, sin duplicar el bloque.
+- [x] **CA-1** El bloque de `AGENTS.md`/`GEMINI.md` sobrevive a `prettier --write` sin cambios y `specflow sync` sigue dejando todo `unchanged` (prueba con Prettier).
+- [x] **CA-2** La tabla de `PROGRESS.md` sobrevive a `prettier --write` sin cambios y `specflow progress` no modifica el archivo (prueba con Prettier).
+- [x] **CA-3** Los proyectos con el bloque antiguo se actualizan al formato nuevo en el siguiente `sync`/`progress`, sin duplicar el bloque.
 
 ## Fuera de alcance
 
