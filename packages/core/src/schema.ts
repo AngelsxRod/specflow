@@ -12,6 +12,11 @@ export const AGENTS = ["claude", "codex", "gemini", "cursor"] as const;
 export const agentSchema = z.enum(AGENTS);
 export type Agent = z.infer<typeof agentSchema>;
 
+/** Where `init` installs the agent files: inside a project or in the user's agent settings. */
+export const SCOPES = ["project", "global"] as const;
+export const scopeSchema = z.enum(SCOPES);
+export type Scope = z.infer<typeof scopeSchema>;
+
 /** Spec ids are zero-padded sequence numbers ("001"). */
 export const specIdSchema = z
   .string()
@@ -41,3 +46,9 @@ export const configSchema = z.object({
   agents: z.array(agentSchema).default([]),
 });
 export type Config = z.infer<typeof configSchema>;
+
+/** Agents installed with `--scope global`, kept in the user's config folder. */
+export const userConfigSchema = z.object({
+  agents: z.array(agentSchema).default([]),
+});
+export type UserConfig = z.infer<typeof userConfigSchema>;

@@ -7,3 +7,4 @@ export * from "./progress.ts";
 export * from "./schema.ts";
 export * from "./sections.ts";
 export * from "./specs.ts";
+export * from "./user-config.ts";
