@@ -34,10 +34,25 @@ Las transiciones se comprueban: specflow no deja aprobar una spec con preguntas 
 
 Cada paso es un comando en tu agente (`/specflow:<paso>` en Claude Code y Gemini, un comando en Cursor, una skill en Codex) y un prompt del servidor MCP.
 
+## Cómo te pregunta el agente
+
+Cada vez que un paso necesita una decisión tuya (las preguntas abiertas de una spec, aprobarla, revisar el plan, algo que la spec no contempla o el siguiente paso), el agente te pregunta **con opciones** en lugar de pedirte que escribas la respuesta:
+
+- Usa la herramienta de preguntas de tu agente: `AskUserQuestion` en Claude Code, `request_user_input` en Codex (hoy solo en modo Plan) o `question` en OpenCode.
+- Una decisión por pregunta, de 2 a 4 opciones con una explicación corta, y la recomendada primero con «(Recomendado)». Siempre puedes escribir otra respuesta.
+- Si el agente no tiene esa herramienta, escribe la pregunta con opciones numeradas: basta con responder `1`, `2`…
+- Cada respuesta queda anotada en la spec (`- [x] ¿…? Respuesta`), y la aprobación también se ofrece como pregunta (Aprobar / Revisar antes).
+
+Por eso las preguntas abiertas se escriben ya con sus opciones:
+
+```markdown
+- [ ] ¿Se renombran las carpetas `ux-01-…` al formato `001-…`? Opciones: renombrar y guardar el ID en `ticket` (recomendada) · aceptar IDs con prefijo
+```
+
 ## Una sesión típica
 
 1. Abre una sesión limpia y pide: «Trabajemos la siguiente spec» (o ejecuta el paso **status**).
-2. Si la spec está en `draft`, responde sus preguntas abiertas y apruébala.
+2. Si la spec está en `draft`, elige una opción en cada pregunta abierta y apruébala.
 3. Revisa el plan antes de que empiece a programar: es el momento barato para corregir el rumbo.
 4. Deja que implemente tarea por tarea. Si aparece algo nuevo, **se actualiza la spec primero**.
 5. Verifica, cierra la spec y actualiza `PROGRESS.md` (`specflow progress`).
