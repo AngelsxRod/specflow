@@ -1,7 +1,7 @@
 ---
 id: '003'
 title: Adoptar specflow en el-master-app
-status: approved
+status: in-progress
 phase: 2
 created: '2026-12-03'
 ---
