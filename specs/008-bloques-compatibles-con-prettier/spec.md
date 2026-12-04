@@ -47,4 +47,4 @@ Sin impacto: solo cambia el formato del texto que specflow escribe.
 
 ## Preguntas abiertas
 
-- [ ] ¿Cómo se hace compatible? Opciones: escribir el formato que deja Prettier, con líneas en blanco dentro del bloque y la tabla alineada (recomendada) · envolver los bloques con `<!-- prettier-ignore-start/end -->` · solo documentarlo
+- [x] ¿Cómo se hace compatible? specflow escribe el formato que deja Prettier: líneas en blanco dentro del bloque y la tabla alineada.
