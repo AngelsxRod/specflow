@@ -8,8 +8,11 @@ export const LANGS = ["es", "en"] as const;
 export const langSchema = z.enum(LANGS);
 export type Lang = z.infer<typeof langSchema>;
 
-export const AGENTS = ["claude", "codex", "gemini", "cursor"] as const;
-export const agentSchema = z.enum(AGENTS);
+/**
+ * Agent id (`claude`, `codex`…). The list of known agents lives in the adapters' agent table,
+ * which validates ids when installing.
+ */
+export const agentSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Id de agente no válido");
 export type Agent = z.infer<typeof agentSchema>;
 
 /** Where `init` installs the agent files: inside a project or in the user's agent settings. */

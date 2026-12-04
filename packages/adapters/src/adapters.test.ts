@@ -1,21 +1,28 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AGENTS, loadWorkflows } from "@specflow/core";
+import { loadWorkflows } from "@specflow/core";
 import { describe, expect, it } from "vitest";
-import { projectFiles, scopeNotes } from "./agents.ts";
+import {
+  AGENT_TABLE,
+  type AgentDef,
+  agentIds,
+  parseAgentList,
+  projectFiles,
+  scopeNotes,
+} from "./agents.ts";
 import { applyActions } from "./apply.ts";
 import { pluginFiles } from "./plugins.ts";
 
 const workflows = loadWorkflows();
 
 describe("projectFiles", () => {
-  it.each(AGENTS)("generates stable files for %s", (agent) => {
+  it.each(agentIds())("generates stable files for %s", (agent) => {
     const files = projectFiles(agent, workflows);
     expect(files.map((f) => `${f.kind} ${f.path}`)).toMatchSnapshot();
   });
 
-  it.each(AGENTS)("generates stable global files for %s", (agent) => {
+  it.each(agentIds())("generates stable global files for %s", (agent) => {
     const files = projectFiles(agent, workflows, "global");
     expect(files.map((f) => `${f.kind} ${f.path}`)).toMatchSnapshot();
   });
@@ -34,6 +41,25 @@ describe("projectFiles", () => {
     expect(scopeNotes("cursor", "global")).toHaveLength(2);
     expect(scopeNotes("cursor", "project")).toEqual([]);
     expect(scopeNotes("claude", "global")).toEqual([]);
+  });
+
+  it("derives everything from the agent table", () => {
+    const fake: AgentDef = {
+      id: "prueba",
+      label: "Agente de prueba",
+      group: "additional",
+      location: { project: ".prueba", global: "~/.prueba" },
+      files: () => [{ kind: "write", path: ".prueba/specflow.md", content: "x" }],
+      notes: () => ["nota"],
+    };
+    const table = [...AGENT_TABLE, fake];
+    expect(agentIds(table)).toContain("prueba");
+    expect(parseAgentList("claude, prueba", table)).toEqual(["claude", "prueba"]);
+    expect(() => parseAgentList("prueba")).toThrow(/Agente desconocido «prueba»/);
+    expect(projectFiles("prueba", workflows, "project", table)).toEqual(
+      fake.files(workflows, "project"),
+    );
+    expect(scopeNotes("prueba", "global", table)).toEqual(["nota"]);
   });
 
   it("translates the arguments placeholder for each agent", () => {

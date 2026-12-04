@@ -1,9 +1,15 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import * as clack from "@clack/prompts";
-import { type ApplyResult, applyActions, projectFiles, scopeNotes } from "@specflow/adapters";
 import {
-  AGENTS,
+  AGENT_TABLE,
+  type ApplyResult,
+  applyActions,
+  parseAgentList,
+  projectFiles,
+  scopeNotes,
+} from "@specflow/adapters";
+import {
   type Agent,
   CONFIG_FILE,
   type Config,
@@ -35,26 +41,6 @@ export interface InstallResult {
   config: { agents: Agent[] } & Partial<Config>;
   files: ApplyResult[];
   notes: string[];
-}
-
-const AGENT_LABELS: Record<Agent, string> = {
-  claude: "Claude Code",
-  codex: "Codex CLI",
-  gemini: "Gemini CLI",
-  cursor: "Cursor",
-};
-
-function parseAgents(value: string): Agent[] {
-  const agents = value
-    .split(",")
-    .map((a) => a.trim())
-    .filter(Boolean);
-  for (const agent of agents) {
-    if (!AGENTS.includes(agent as Agent)) {
-      throw new Error(`Agente desconocido «${agent}». Usa: ${AGENTS.join(", ")}.`);
-    }
-  }
-  return agents as Agent[];
 }
 
 export function parseScope(value: string | undefined): Scope {
@@ -146,9 +132,9 @@ async function ask(options: InitOptions): Promise<Answers> {
   const taken = scope === "project" ? loadUserConfig().agents : [];
   const agents = await clack.multiselect<Agent>({
     message: "¿Con qué agentes vas a trabajar?",
-    options: AGENTS.map((value) => ({
+    options: AGENT_TABLE.map(({ id: value, label }) => ({
       value,
-      label: AGENT_LABELS[value],
+      label,
       ...(taken.includes(value) ? { disabled: true, hint: "ya instalado en global" } : {}),
     })),
     required: false,
@@ -191,10 +177,13 @@ export async function init(root: string, options: InitOptions): Promise<InstallR
   const interactive = !options.yes && options.agents === undefined && process.stdin.isTTY;
   const answers = interactive ? await ask(options) : {};
   const scope = answers.scope ?? flagScope;
-  const flagAgents = options.agents !== undefined ? parseAgents(options.agents) : undefined;
+  const flagAgents = options.agents !== undefined ? parseAgentList(options.agents) : undefined;
 
   if (scope === "global") {
-    const result = installGlobal(root, answers.agents ?? flagAgents ?? loadUserConfig().agents);
+    const result = installGlobal(
+      root,
+      answers.agents ?? flagAgents ?? parseAgentList(loadUserConfig().agents),
+    );
     if (interactive) {
       clack.outro(
         "Listo. Para usar specflow en un proyecto, ejecuta allí «specflow init» sin agentes: crea las specs y PROGRESS.md.",
@@ -213,6 +202,7 @@ export async function init(root: string, options: InitOptions): Promise<InstallR
     ...(flagAgents !== undefined ? { agents: flagAgents } : {}),
     ...answers,
   });
+  parseAgentList(config.agents);
   assertNoConflict("project", root, config.agents);
   const files = syncAgents(root, config.agents);
   writeConfig(root, config);
@@ -229,7 +219,7 @@ export async function init(root: string, options: InitOptions): Promise<InstallR
 /** `specflow sync`: regenerates the agent files of the given scope. */
 export function sync(root: string, scope: Scope): Omit<InstallResult, "config"> {
   if (scope === "global") {
-    const { agents } = loadUserConfig();
+    const agents = parseAgentList(loadUserConfig().agents);
     assertNoConflict("global", root, agents);
     return {
       scope,
@@ -238,7 +228,7 @@ export function sync(root: string, scope: Scope): Omit<InstallResult, "config"> 
     };
   }
   assertProjectRoot(root);
-  const { agents } = loadProject(root).config;
+  const agents = parseAgentList(loadProject(root).config.agents);
   assertNoConflict("project", root, agents);
   return { scope, files: syncAgents(root, agents), notes: [] };
 }
