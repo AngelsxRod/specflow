@@ -1,7 +1,7 @@
 ---
 id: '007'
 title: Preguntas al usuario con opciones
-status: draft
+status: in-progress
 phase: 2
 created: '2026-12-04'
 ---
