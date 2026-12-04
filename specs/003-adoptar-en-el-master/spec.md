@@ -18,9 +18,9 @@ el-master-app usa specflow para sus specs de mejoras de UI/UX y seguridad, con C
 
 ## Criterios de aceptación
 
-- [ ] **CA-1** Las specs existentes migran al formato de specflow conservando su contenido y el ID original en `ticket`: `docs/specs/ux-01-autocompletado/` pasa a `docs/specs/001-ux-01-autocompletado/` con `ticket: UX-01`.
-- [ ] **CA-2** `specflow check` pasa sin errores en el repositorio migrado.
-- [ ] **CA-3** `PROGRESS.md` conserva sus secciones propias y la tabla de estado la genera `specflow progress`.
+- [x] **CA-1** Las specs existentes migran al formato de specflow conservando su contenido y el ID original en `ticket`: `docs/specs/ux-01-autocompletado/` pasa a `docs/specs/001-ux-01-autocompletado/` con `ticket: UX-01`.
+- [x] **CA-2** `specflow check` pasa sin errores en el repositorio migrado.
+- [x] **CA-3** `PROGRESS.md` conserva sus secciones propias y la tabla de estado la genera `specflow progress`.
 - [ ] **CA-4** Una fase completa (Fase 1 de mejoras de formularios) se trabaja de principio a fin con los comandos de specflow, y se anotan los problemas encontrados como specs nuevas aquí.
 
 ## Fuera de alcance
