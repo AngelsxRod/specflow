@@ -46,9 +46,10 @@ O desde tu agente: `/specflow:specify quitar el autocompletado de los formulario
 | --- | --- | --- |
 | Claude Code | `/plugin marketplace add AngelsxRod/specflow` y `/plugin install specflow@specflow` | `specflow init --agents claude` |
 | Codex CLI | `codex plugin marketplace add AngelsxRod/specflow` y `codex plugin add specflow@specflow` | `specflow init --agents codex` |
+| OpenCode | — | `specflow init --agents opencode` |
 | Gemini CLI | `gemini extensions link <repo>/plugins/gemini` | `specflow init --agents gemini` |
 | Cursor | — | `specflow init --agents cursor` |
-| Otros (MCP) | `specflow mcp --root <proyecto>` | `AGENTS.md` vía `--agents codex` |
+| Otros (MCP) | `specflow mcp --root <proyecto>` | `specflow init --agents manual` (skill en `.agents/skills`) |
 
 Detalles en la [documentación de cada agente](https://angelsxrod.github.io/specflow/agentes/claude-code/).
 

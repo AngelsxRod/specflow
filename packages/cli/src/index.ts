@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { resolve } from "node:path";
+import { agentIds } from "@specflow/adapters";
 import {
   checkProject,
   checkSpec,
@@ -58,7 +59,7 @@ program
   .description(
     "prepara el proyecto: configuración, carpeta de specs, PROGRESS.md y archivos de cada agente",
   )
-  .option("-a, --agents <lista>", "claude,codex,gemini,cursor")
+  .option("-a, --agents <lista>", agentIds().join(","))
   .option("-l, --lang <lang>", "idioma de las plantillas (es|en)")
   .option("--specs-dir <dir>", "carpeta de las specs (por defecto specs)")
   .addOption(scopeOption())

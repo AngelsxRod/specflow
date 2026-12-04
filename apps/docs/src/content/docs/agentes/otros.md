@@ -28,6 +28,10 @@ El servidor expone:
 - **Prompts** `specify`, `plan`, `tasks`, `implement`, `verify` y `status`: en muchos clientes aparecen como comandos.
 - **Recursos** `specflow://workflow/<paso>` con las instrucciones de cada paso.
 
+## Otro agente en el selector
+
+En `specflow init`, la opción **Otro agente (manual)** (`--agents manual`) instala la skill en `.agents/skills/specflow/` (o `~/.agents/skills/specflow/` con `--scope global`), la carpeta compartida que leen muchos agentes, como Amp. Si el tuyo usa otra carpeta, copia la skill allí. Después registra el servidor MCP como se explica arriba: comando `specflow`, argumentos `["mcp"]`.
+
 ## Agentes que leen AGENTS.md
 
 Muchos agentes (GitHub Copilot, Jules, Amp, Aider con configuración, etc.) leen `AGENTS.md`. Con `specflow init --agents codex` se añade allí el bloque con las reglas del flujo; el agente puede usar la CLI con `--json` aunque no tenga MCP.

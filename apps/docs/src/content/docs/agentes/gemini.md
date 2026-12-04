@@ -26,6 +26,7 @@ specflow init --agents gemini
 
 | Archivo | Contenido |
 | --- | --- |
+| `.agents/skills/specflow/` | La skill, compartida con los demás agentes universales (Gemini CLI lee `.agents/skills`) |
 | `.gemini/commands/specflow/*.toml` | Los comandos `/specflow:<paso>` (el texto del usuario llega como `{{args}}`) |
 | `GEMINI.md` | Bloque con las reglas del flujo |
 | `.gemini/settings.json` | `mcpServers.specflow` (se conservan tus otros ajustes) |

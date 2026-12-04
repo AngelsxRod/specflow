@@ -6,7 +6,7 @@ description: Prepara un proyecto para trabajar con specflow.
 ## Requisitos
 
 - Node.js 24 o superior.
-- Un agente de IA: Claude Code, Codex CLI, Gemini CLI, Cursor u otro compatible con MCP (opcional: la CLI funciona sola).
+- Un agente de IA: Claude Code, Codex CLI, OpenCode, Gemini CLI, Cursor u otro compatible con MCP (opcional: la CLI funciona sola).
 
 ## 1. Instala el comando `specflow`
 
@@ -65,10 +65,10 @@ En la raíz de tu repositorio:
 specflow init
 ```
 
-El asistente pregunta primero el **alcance de instalación** (Proyecto o Global), después qué agentes usas y el idioma de las plantillas. Sin preguntas:
+El asistente pregunta primero el **alcance de instalación** (Proyecto o Global), después qué agentes usas y el idioma de las plantillas. En el [selector de agentes](/specflow/referencia/cli/#selector-de-agentes) los agentes universales (Codex CLI, OpenCode y Gemini CLI, que leen `.agents/skills`) van siempre incluidos; los demás se eligen uno a uno. Sin preguntas:
 
 ```bash
-specflow init --agents claude,codex,gemini,cursor --lang es --yes
+specflow init --agents codex,opencode,gemini,claude,cursor --lang es --yes
 ```
 
 Esto crea:
@@ -96,8 +96,10 @@ specflow init --scope global --agents claude,codex
 | --- | --- | --- | --- |
 | Claude Code | `~/.claude/skills/specflow/`, `~/.claude/commands/specflow/` | — (la da la skill) | `~/.claude.json` (`mcpServers.specflow`) |
 | Codex CLI | `~/.agents/skills/specflow/` | `~/.codex/AGENTS.md` | `~/.codex/config.toml` |
-| Gemini CLI | `~/.gemini/commands/specflow/` | `~/.gemini/GEMINI.md` | `~/.gemini/settings.json` |
+| OpenCode | `~/.agents/skills/specflow/`, `~/.config/opencode/commands/` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/opencode.json` |
+| Gemini CLI | `~/.agents/skills/specflow/`, `~/.gemini/commands/specflow/` | `~/.gemini/GEMINI.md` | `~/.gemini/settings.json` |
 | Cursor | `~/.cursor/commands/` | — (pégala en Settings → Rules) | `~/.cursor/mcp.json` |
+| Otro agente (manual) | `~/.agents/skills/specflow/` | — | a mano: comando `specflow`, argumentos `["mcp"]` |
 
 specflow solo toca su propia entrada en esos archivos y guarda tu elección en `~/.config/specflow/config.json`; `specflow sync --scope global` la regenera. El servidor MCP global trabaja sobre el proyecto que tengas abierto. En cada proyecto, ejecuta `specflow init` **sin agentes** para crear `specs/` y `PROGRESS.md`. Un mismo agente no puede estar instalado en global y en el proyecto a la vez.
 

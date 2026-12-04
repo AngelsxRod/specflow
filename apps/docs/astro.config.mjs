@@ -19,6 +19,7 @@ export default defineConfig({
             "agentes/claude-code",
             "agentes/codex",
             "agentes/gemini",
+            "agentes/opencode",
             "agentes/cursor",
             "agentes/otros",
           ],

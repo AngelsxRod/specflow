@@ -21,10 +21,27 @@ Los errores se escriben en stderr y el proceso sale con código `1`.
 
 | Comando | Qué hace |
 | --- | --- |
-| `init [-s project\|global] [-a claude,codex,gemini,cursor] [-l es\|en] [--specs-dir specs] [-y]` | Con alcance `project` (por defecto) crea la configuración, la carpeta de specs, `PROGRESS.md` y los archivos de cada agente. Con `global` instala los agentes en tu configuración de usuario. Idempotente |
+| `init [-s project\|global] [-a codex,opencode,gemini,claude,cursor,manual] [-l es\|en] [--specs-dir specs] [-y]` | Con alcance `project` (por defecto) crea la configuración, la carpeta de specs, `PROGRESS.md` y los archivos de cada agente. Con `global` instala los agentes en tu configuración de usuario. Idempotente |
 | `sync [-s project\|global]` | Regenera los archivos de los agentes del alcance indicado (por defecto `project`) |
 | `progress` | Reescribe la tabla de estado de `PROGRESS.md` |
 | `mcp [--root <dir>]` | Inicia el servidor MCP por stdio |
+
+### Selector de agentes
+
+En modo interactivo, `init` muestra un selector con búsqueda:
+
+- **Universal (`.agents/skills`)**: Codex CLI, OpenCode y Gemini CLI. Leen la skill de esa carpeta compartida y **siempre se incluyen**; cada uno recibe además sus comandos, su guía y su MCP.
+- **Agentes adicionales**, con su carpeta al lado: Claude Code (`.claude/skills`), Cursor (`.cursor/rules`) y **Otro agente (manual)**, que instala solo la skill en `.agents/skills` y explica cómo registrar el MCP a mano.
+
+| Tecla | Acción |
+| --- | --- |
+| Escribir | Filtra por nombre, id o carpeta |
+| ↑ ↓ | Mover |
+| Espacio | Seleccionar o quitar |
+| Ctrl+A | Seleccionar todo (o quitarlo todo) |
+| Enter | Confirmar; muestra «Seleccionados: …» |
+
+Los agentes ya instalados en el otro alcance aparecen deshabilitados. Con `--agents a,b,c` no hay menú y solo se instalan los indicados (`manual` es el id de «Otro agente»).
 
 ### Alcance de instalación
 
